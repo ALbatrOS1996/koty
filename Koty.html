@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Koty – rasy, quizy, wiedza</title>
+<meta name="description" content="Nauka o kotach: atlas ras ze zdjęciami, zgadywanie ras, quizy i artykuły – na podstawie polskiej Wikipedii.">
+<meta name="theme-color" content="#f6f1ea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f6f1ea; --surface: #fffdf9; --surface2: #efe8de; --ink: #241d17; --muted: #857a6e; --line: #e4dbcf;
+  --accent: #c0612b; --accent-d: #9a4a1c; --accent-soft: #f6e3d4; --teal: #2f6b66; --teal-soft: #dcebe8;
+  --good: #3f7d55; --good-soft: #def0e3; --bad: #b4473c; --bad-soft: #f6dfdb;
+  --shadow: 0 10px 30px rgba(60, 40, 20, .09); --r: 18px;
+  --head: 'Fraunces', Georgia, serif; --text: 'Nunito Sans', system-ui, sans-serif;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #17130f; --surface: #221c17; --surface2: #2b241d; --ink: #f3ece3; --muted: #a99d90; --line: #3b3229;
+  --accent: #e08452; --accent-d: #f0a77c; --accent-soft: #3d281b; --teal: #7fbdb5; --teal-soft: #1f3331;
+  --good: #7cc195; --good-soft: #1f3326; --bad: #e98478; --bad-soft: #3d2320;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .35); color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 var(--text); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+h1, h2, h3 { font-family: var(--head); line-height: 1.15; margin: 0; font-weight: 600; letter-spacing: -.01em; }
+.ic { width: 22px; height: 22px; flex: none; }
+.muted { color: var(--muted); }
+#app { max-width: 1100px; margin: 0 auto; padding: 0 16px 120px; min-height: 100vh; }
+
+/* nagłówek */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 10px; position: sticky; top: 0; z-index: 20; background: var(--bg); }
+.top h1 { font-size: 28px; }
+.brand { display: flex; align-items: center; gap: 8px; font-family: var(--head); font-weight: 700; font-size: 26px; color: var(--accent); }
+.brand .ic { width: 30px; height: 30px; }
+.sq { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); display: inline-grid; place-items: center; box-shadow: var(--shadow); color: var(--ink); flex: none; }
+.sq.on { color: var(--accent); }
+.lead { font-size: 18px; color: var(--muted); margin: 0 0 18px; max-width: 720px; }
+
+/* nawigacja dolna */
+#nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px; z-index: 40; display: flex; gap: 2px; padding: 6px; border-radius: 22px;
+  background: rgba(36, 29, 23, .92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 12px 30px rgba(0, 0, 0, .25); max-width: calc(100vw - 24px); }
+#nav a { display: flex; flex-direction: column; align-items: center; gap: 1px; color: #d9cfc3; font-size: 11.5px; font-weight: 700; padding: 7px 12px 5px; border-radius: 16px; min-width: 62px; }
+#nav a .ic { width: 23px; height: 23px; }
+#nav a.on { background: var(--accent); color: #fff; }
+@media (min-width: 700px) { #nav a { font-size: 12.5px; min-width: 78px; } }
+
+/* start */
+.hero { position: relative; border-radius: 28px; overflow: hidden; min-height: 360px; display: flex; align-items: flex-end; margin: 4px 0 20px; background: #2a211a; box-shadow: var(--shadow); }
+.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 14, 9, 0) 30%, rgba(20, 14, 9, .78)); }
+.hero .in { position: relative; z-index: 1; padding: 24px; color: #fff; max-width: 640px; }
+.hero h2 { font-size: clamp(30px, 6vw, 46px); }
+.hero p { margin: 8px 0 16px; opacity: .92; }
+.hero .cap { position: absolute; z-index: 1; top: 12px; right: 14px; font-size: 12px; color: #fff; background: rgba(0, 0, 0, .35); padding: 2px 10px; border-radius: 10px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+.stat { background: var(--surface); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--shadow); }
+.stat b { display: block; font-family: var(--head); font-size: 26px; line-height: 1.1; }
+.stat span { font-size: 13.5px; color: var(--muted); }
+.bar { height: 6px; border-radius: 6px; background: var(--surface2); overflow: hidden; margin-top: 8px; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 6px; transition: width .6s; }
+.tiles { display: grid; gap: 14px; grid-template-columns: 1fr; margin-bottom: 26px; }
+@media (min-width: 640px) { .tiles { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 980px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
+.tile { display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); transition: transform .2s; }
+.tile:hover { transform: translateY(-2px); }
+.tile .ic { width: 30px; height: 30px; color: var(--accent); }
+.tile h3 { font-size: 20px; }
+.tile p { margin: 0; font-size: 15px; color: var(--muted); }
+.sec-h { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0 12px; }
+.sec-h h2 { font-size: 24px; }
+.sec-h a { color: var(--accent); font-weight: 700; font-size: 15px; }
+.fact { background: var(--teal-soft); color: var(--ink); border-radius: var(--r); padding: 18px 20px; margin-bottom: 26px; display: flex; gap: 14px; align-items: flex-start; }
+.fact .ic { color: var(--teal); width: 28px; height: 28px; margin-top: 2px; }
+.fact b { color: var(--teal); }
+
+/* atlas ras */
+.searchrow { display: flex; gap: 10px; margin: 4px 0 12px; }
+.search { flex: 1; display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: 14px; padding: 0 14px; height: 50px; box-shadow: var(--shadow); color: var(--muted); }
+.search input { border: 0; outline: 0; background: none; flex: 1; min-width: 0; color: var(--ink); font-size: 16px; }
+.pills { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 16px; padding: 2px 16px; }
+.pills::-webkit-scrollbar { display: none; }
+.pill { white-space: nowrap; padding: 7px 14px; border-radius: 20px; background: var(--surface); font-size: 14.5px; font-weight: 700; box-shadow: var(--shadow); }
+.pill.on { background: var(--ink); color: var(--bg); }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 700px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1000px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+.bcard { position: relative; display: block; border-radius: var(--r); overflow: hidden; background: var(--surface); box-shadow: var(--shadow); }
+.bcard .ph { position: relative; aspect-ratio: 4 / 3.4; background: var(--surface2); overflow: hidden; }
+.bcard .ph img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.bcard:hover .ph img { transform: scale(1.05); }
+.bcard .tx { padding: 10px 12px 12px; }
+.bcard h3 { font-size: 17px; }
+.bcard .k { font-size: 13px; color: var(--muted); }
+.badge { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--good); color: #fff; }
+.badge .ic { width: 16px; height: 16px; }
+.noimg { display: grid; place-items: center; background: var(--surface2); color: var(--muted); width: 100%; height: 100%; }
+.noimg .ic { width: 48px; height: 48px; opacity: .5; }
+.count { font-size: 14px; color: var(--muted); margin: -4px 0 12px; }
+
+/* karta rasy */
+.breed { display: grid; gap: 24px; }
+@media (min-width: 900px) { .breed { grid-template-columns: 1.1fr 1fr; align-items: start; } .breed .gal { position: sticky; top: 76px; } }
+.gal .main { position: relative; border-radius: 24px; overflow: hidden; background: var(--surface2); aspect-ratio: 4 / 3.3; box-shadow: var(--shadow); }
+.gal .main img { width: 100%; height: 100%; object-fit: cover; }
+.gal .thumbs { display: flex; gap: 8px; margin-top: 10px; }
+.gal .thumbs button { width: 72px; height: 56px; border-radius: 10px; overflow: hidden; opacity: .55; box-shadow: var(--shadow); }
+.gal .thumbs button.on { opacity: 1; outline: 2px solid var(--accent); outline-offset: 2px; }
+.gal .thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.credit { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+.credit a { text-decoration: underline; }
+.breed h1 { font-size: clamp(32px, 5vw, 44px); }
+.breed .en { color: var(--muted); font-style: italic; margin: 2px 0 14px; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 18px; }
+.facts div { background: var(--surface); border-radius: 14px; padding: 10px 14px; box-shadow: var(--shadow); }
+.facts dt { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+.facts dd { margin: 0; font-weight: 700; line-height: 1.35; }
+.box { background: var(--surface); border-radius: var(--r); padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+.box h3 { font-size: 20px; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+.box h3 .ic { color: var(--accent); }
+.box p { margin: 0 0 8px; }
+.box ul { margin: 0; padding-left: 20px; }
+.box li { margin: 4px 0; }
+.box li::marker { color: var(--accent); }
+.box.idea { background: var(--accent-soft); }
+.src { display: inline-flex; gap: 6px; align-items: center; color: var(--teal); font-weight: 700; font-size: 15px; }
+.src .ic { width: 18px; height: 18px; }
+.nav2 { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 22px; border-radius: 16px; background: var(--surface); font-weight: 800; box-shadow: var(--shadow); }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.dark { background: var(--ink); color: var(--bg); }
+.btn.wide { width: 100%; }
+.btn .ic { width: 20px; height: 20px; }
+
+/* quiz */
+.qwrap { max-width: 720px; margin: 0 auto; }
+.qhead { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; }
+.qhead .bar { flex: 1; margin: 0; height: 8px; }
+.qhead .n { font-weight: 800; font-size: 14px; color: var(--muted); }
+.qtitle { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 800; margin-bottom: 4px; }
+.qprompt { font-family: var(--head); font-size: 24px; line-height: 1.3; margin: 0 0 14px; }
+.qprompt .def { display: block; font-family: var(--text); font-size: 18px; background: var(--surface); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 16px; margin-top: 10px; line-height: 1.5; }
+.qimg { position: relative; border-radius: 22px; overflow: hidden; background: #2a211a; aspect-ratio: 4 / 3; margin-bottom: 14px; box-shadow: var(--shadow); }
+.qimg img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s ease; }
+.qimg.crop { cursor: zoom-out; }
+.opts { display: grid; gap: 10px; }
+@media (min-width: 600px) { .opts.g2 { grid-template-columns: 1fr 1fr; } }
+.opt { display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px 16px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); font-weight: 700; font-size: 17px; line-height: 1.35; border: 2px solid transparent; transition: background .2s, border-color .2s; }
+.opt .l { width: 30px; height: 30px; border-radius: 10px; background: var(--surface2); display: grid; place-items: center; font-size: 14px; flex: none; }
+.opt:hover:not([disabled]) { border-color: var(--accent); }
+.opt.ok { background: var(--good-soft); border-color: var(--good); }
+.opt.ok .l { background: var(--good); color: #fff; }
+.opt.bad { background: var(--bad-soft); border-color: var(--bad); }
+.opt.bad .l { background: var(--bad); color: #fff; }
+.opt[disabled] { cursor: default; }
+.small .opt { font-size: 15.5px; font-weight: 600; }
+.tf { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tf .opt { justify-content: center; font-size: 19px; padding: 18px; }
+.reveal { margin-top: 16px; border-radius: var(--r); padding: 16px 18px; background: var(--surface); box-shadow: var(--shadow); animation: up .35s ease; }
+.reveal.good { border-left: 5px solid var(--good); }
+.reveal.bad { border-left: 5px solid var(--bad); }
+.reveal .verdict { font-weight: 800; font-size: 18px; display: flex; gap: 8px; align-items: center; }
+.reveal.good .verdict { color: var(--good); }
+.reveal.bad .verdict { color: var(--bad); }
+.reveal .ciek { margin-top: 10px; background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; }
+.reveal .ciek b { color: var(--accent-d); }
+.reveal .more { margin-top: 10px; display: flex; gap: 14px; flex-wrap: wrap; }
+.reveal .more a { color: var(--teal); font-weight: 800; font-size: 15px; }
+@keyframes up { from { opacity: 0; transform: translateY(8px); } }
+.next { margin-top: 14px; }
+.pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pairs .col { display: grid; gap: 10px; }
+.pairs .ph { border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; border: 3px solid transparent; box-shadow: var(--shadow); }
+.pairs .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pairs .nm { min-height: 60px; padding: 10px 12px; border-radius: 14px; background: var(--surface); font-weight: 700; box-shadow: var(--shadow); border: 3px solid transparent; text-align: center; display: grid; place-items: center; line-height: 1.25; }
+.pairs .sel { border-color: var(--accent); }
+.pairs .done { border-color: var(--good); opacity: .55; pointer-events: none; }
+.pairs .err { animation: shake .35s; border-color: var(--bad); }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.result { text-align: center; padding: 30px 10px; }
+.result .big { font-family: var(--head); font-size: 64px; color: var(--accent); line-height: 1; }
+.result p { color: var(--muted); }
+.result .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+.streakbox { display: flex; gap: 10px; align-items: center; font-weight: 800; }
+.streakbox .ic { color: var(--accent); }
+
+/* czytelnia */
+.arts { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 700px) { .arts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1000px) { .arts { grid-template-columns: 1fr 1fr 1fr; } }
+.acard { display: flex; flex-direction: column; border-radius: var(--r); overflow: hidden; background: var(--surface); box-shadow: var(--shadow); }
+.acard .ph { aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface2); position: relative; }
+.acard .ph img { width: 100%; height: 100%; object-fit: cover; }
+.acard .tx { padding: 14px 16px 16px; }
+.acard h3 { font-size: 21px; }
+.acard p { margin: 6px 0 0; font-size: 15px; color: var(--muted); }
+.acard .rd { position: absolute; top: 10px; left: 10px; font-size: 12.5px; font-weight: 800; background: var(--good); color: #fff; padding: 2px 10px; border-radius: 10px; }
+.article { max-width: 760px; margin: 0 auto; }
+.article .cover { border-radius: 24px; overflow: hidden; aspect-ratio: 16 / 8; margin: 4px 0 6px; background: var(--surface2); }
+.article .cover img { width: 100%; height: 100%; object-fit: cover; }
+.article h1 { font-size: clamp(32px, 5vw, 44px); margin: 18px 0 10px; }
+.article .lead { color: var(--ink); font-size: 19.5px; font-weight: 600; }
+.article h2 { font-size: 25px; margin: 28px 0 10px; }
+.article p { margin: 0 0 14px; font-size: 18px; line-height: 1.7; }
+.article ul { padding-left: 22px; font-size: 18px; }
+.article li { margin: 6px 0; }
+.article li::marker { color: var(--accent); }
+.article .tip { background: var(--teal-soft); border-radius: 16px; padding: 14px 18px; margin: 18px 0; }
+.article .tip b { color: var(--teal); }
+.article .sources { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.article .sources h3 { font-size: 16px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.article .done { margin-top: 20px; }
+
+.toast { position: fixed; left: 50%; bottom: 100px; transform: translate(-50%, 20px); opacity: 0; background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 14px; font-weight: 700; z-index: 99; transition: .3s; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.foot { margin-top: 30px; font-size: 13px; color: var(--muted); text-align: center; }
+
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+var IMG_BASE_OVERRIDE = 'docs/img/';
+</script>
+<script>
+// Zdjęcia z Wikimedia Commons – autor i licencja (generuje narzedzia/zdjecia.py)
+var LIC = {"abisynski-1": {"au": "", "f": "Valentino.jpg", "lic": "CC BY-SA 3.0", "r": 1.385}, "abisynski-2": {"au": "Karin Langner-Bahmann", "f": "Gustav chocolate.jpg", "lic": "CC BY-SA 3.0", "r": 0.701}, "am-bobtail-1": {"au": "torbakhopper from San Francisco[ dead link ]", "f": "American bobtail 2.jpg", "lic": "CC BY 2.0", "r": 0.799}, "amerykanski-1": {"au": "odin_aka_zero-one", "f": "Jewelkatz Romeo Of Stalker-Bars.jpg", "lic": "CC BY-SA 3.0", "r": 1.334}, "angora-1": {"au": "No machine-readable author provided. UrielDaCosta assumed (based on copyright cl", "f": "Angoraturco.jpg", "lic": "CC BY-SA 2.5", "r": 0.872}, "angora-2": {"au": "Ankarakediler", "f": "Turkish Angora in Ankara Zoo (AOÇ).JPG", "lic": "CC BY 3.0", "r": 1.231}, "art-futro": {"au": "Kızıl", "f": "Tabby cat–IMG 6135 02.jpg", "lic": "CC BY-SA 4.0", "r": 1.5}, "art-kocieta": {"au": "খাঁ শুভেন্দু", "f": "Mother cat feeding kittens -১.jpg", "lic": "CC BY-SA 4.0", "r": 0.473}, "art-kot": {"au": "", "f": "Collage of Six Cats-03.JPG", "lic": "CC BY-SA 2.0", "r": 1.007}, "art-kultura": {"au": "", "f": "Statuette of the goddess Bastet, bronze - Museo Egizio Turin C 268 p01.jpg", "lic": "CC0", "r": 0.693}, "art-mruczenie": {"au": "Sonkiki", "f": "Cat-sleeping-curled-up.jpg", "lic": "CC0", "r": 0.75}, "art-oczy": {"au": "TudorTulok", "f": "Young Tabby Cat Portrait.jpg", "lic": "CC BY-SA 4.0", "r": 1.0}, "art-wystawa": {"au": "MOs810", "f": "International Cat Show in Poznań (february 2017) (Irene van Belzen, cat judge).jpg", "lic": "CC BY-SA 4.0", "r": 0.808}, "art-zabawa": {"au": "Nancy Wong", "f": "Cat playing with toy mouse.jpg", "lic": "CC BY-SA 4.0", "r": 0.669}, "art-zbik": {"au": "Lviatour", "f": "Felis silvestris silvestris Luc Viatour.jpg", "lic": "CC BY-SA 3.0", "r": 0.666}, "azjatycki-1": {"au": "Scotia", "f": "BrownVarientAsianCat.JPG", "lic": "CC BY-SA 3.0", "r": 0.75}, "azjatycki-2": {"au": "Matt Buck from London, United Kingdom", "f": "IMGP1134 (51750850378).jpg", "lic": "CC BY-SA 2.0", "r": 0.886}, "balijski-1": {"au": "Фотограф:Анна Утехина", "f": "Ghislaine 6028.jpg", "lic": "CC BY-SA 3.0", "r": 1.5}, "balijski-2": {"au": "Mary Desmond", "f": "Old-Style Balinese Cat.png", "lic": "CC BY-SA 3.0", "r": 1.377}, "bengalski-1": {"au": "V. Sauvaget", "f": "Brown spotted tabby bengal cat.jpg", "lic": "CC BY-SA 3.0", "r": 2.313}, "bengalski-2": {"au": "User:Lightburst", "f": "Paintedcats Red Star standing.jpg", "lic": "CC BY-SA 4.0", "r": 0.778}, "birmanski-1": {"au": "Kristin Kokkersvold", "f": "Birmanstrofe.jpg", "lic": "Copyrighted free use", "r": 1.499}, "brytyjski-1": {"au": "W2k2", "f": "British Shorthair IMG 9095.jpg", "lic": "CC BY 4.0", "r": 0.842}, "brytyjski-2": {"au": "BritishEmpire", "f": "Mystica from British Empire Cattery.jpg", "lic": "CC BY-SA 3.0", "r": 1.021}, "brytyjski-dl-1": {"au": "Chatterie des Millenovæ http://www.millenovae.com", "f": "British Longhair - Black Silver Shaded.jpg", "lic": "CC BY-SA 3.0", "r": 0.75}, "burmilla-1": {"au": "David Johnson [1]", "f": "Male Burmilla cat.jpeg", "lic": "CC BY-SA 3.0", "r": 1.113}, "burmski-1": {"au": "VikOlliver", "f": "Burmese chocolate cat.jpg", "lic": "CC BY-SA 3.0", "r": 1.264}, "burmski-2": {"au": "Heikkisiltala", "f": "British burmese - Andel Alois at Cat show.JPG", "lic": "CC BY 3.0", "r": 1.082}, "chausie-1": {"au": "Wilczakrew", "f": "Chausie IMG 5449.jpg", "lic": "CC BY-SA 3.0", "r": 1.5}, "chausie-2": {"au": "PiBeseth", "f": "ChausieA.jpg", "lic": "CC0", "r": 0.996}, "cornish-1": {"au": "m.Gerver", "f": "BebopsLilacPrince.JPG", "lic": "CC BY-SA 3.0", "r": 0.866}, "cornish-2": {"au": "Tomi Tapio K from Helsinki, Finland", "f": "Rex staredown.jpg", "lic": "CC BY 2.0", "r": 1.2}, "curl-1": {"au": "", "f": "American curl 2.jpg", "lic": "CC BY-SA 3.0", "r": 1.404}, "cymric-1": {"au": "Robertlucien", "f": "CymricCatPerched.jpg", "lic": "CC BY 3.0", "r": 1.331}, "cymric-2": {"au": "Desaix83, d'après le travail d'Heikki Siltala", "f": "Cymric Fond Blanc.jpg", "lic": "CC BY 3.0", "r": 1.238}, "devon-1": {"au": "Masakra", "f": "GIGA Kotki Kędziorki*PL.jpg", "lic": "CC BY-SA 4.0", "r": 1.333}, "devon-2": {"au": "Anna Belial", "f": "Devon Rex Cassini.jpeg", "lic": "CC BY 4.0", "r": 0.665}, "donski-1": {"au": "Nickolas Titkov from Moscow, Russian Federation", "f": "DSX World Premior RU*Don Xuk's Login WOW (14037189016).jpg", "lic": "CC BY-SA 2.0", "r": 1.319}, "egejski-1": {"au": "Sam Holt", "f": "Aegean Island Cat.jpg", "lic": "CC BY-SA 4.0", "r": 0.814}, "egzotyczny-1": {"au": "Heikki Siltala or catza.net", "f": "Nipsu-Nappulan Non-Stop Exotic shorthair.JPG", "lic": "CC BY 3.0", "r": 1.273}, "egzotyczny-2": {"au": "Tcm1707", "f": "Ginger Exotic Shorthair.jpg", "lic": "CC BY-SA 4.0", "r": 0.887}, "europejski-1": {"au": "Rafał Brzychcy", "f": "European shorthair cat.png", "lic": "CC BY-SA 3.0", "r": 0.67}, "europejski-2": {"au": "Tessa", "f": "European Shorthair EUR d 22.jpg", "lic": "CC BY-SA 4.0", "r": 0.754}, "german-rex-1": {"au": "M.Gerver", "f": "German rex Emil.jpg", "lic": "CC BY-SA 3.0", "r": 1.049}, "german-rex-2": {"au": "M.Gerver", "f": "German rex harry (cropped).jpg", "lic": "CC BY-SA 3.0", "r": 1.241}, "himalajski-1": {"au": "Cindy See", "f": "Sonny Bunny.jpg", "lic": "CC BY-SA 2.0", "r": 0.661}, "japonski-1": {"au": "ようてい", "f": "JapaneseBobtailBlueEyedMi-ke.JPG", "lic": "CC BY-SA 3.0", "r": 1.398}, "jawajski-1": {"au": "Starjely", "f": "Javanese cat.jpg", "lic": "CC BY-SA 3.0", "r": 0.75}, "kartuski-1": {"au": "Eudmian at English Wikipedia", "f": "Chartreux Cat 1.jpg", "lic": "Public domain", "r": 0.646}, "kartuski-2": {"au": "Heikki Siltala - catza.net", "f": "IC Blue Melody Flipper CHA male EX1 CACIB.jpg", "lic": "CC BY 3.0", "r": 1.059}, "korat-1": {"au": "Veda Napha Naramit", "f": "Veda,chat-adulte-mâle-race-korat.JPG", "lic": "Public domain", "r": 0.689}, "korat-2": {"au": "Yog-Hurt's_Atlach-Nacha_at_Turok_Cat_Show.JPG: Heikkisiltala\nGIC_Lucky_Uffe_at_c", "f": "Face et profil du korat.JPG", "lic": "CC BY-SA 3.0", "r": 2.172}, "laperm-1": {"au": "Bebopscrx", "f": "Laperm LH blacktabby white.jpg", "lic": "CC BY-SA 3.0", "r": 0.834}, "laperm-2": {"au": "Bebopscrx", "f": "Laperm LH blacktortie white.jpg", "lic": "CC BY-SA 3.0", "r": 1.337}, "levkoy-1": {"au": "Alena Ivanchuk", "f": "Ukrainian Levkoy cat.jpg", "lic": "CC BY-SA 3.0", "r": 1.053}, "maine-coon-1": {"au": "Original uploader was Guayar at pl.wikipedia", "f": "Maine Coon cat-6 months old.jpg", "lic": "Public domain", "r": 1.493}, "maine-coon-2": {"au": "", "f": "Mâle Black Silver Blotched Tabby.jpeg", "lic": "CC BY-SA 4.0", "r": 0.71}, "manx-1": {"au": "Joachim Jesußek Joachim Jesußek", "f": "Female Manx cat.jpg", "lic": "Public domain", "r": 1.514}, "manx-2": {"au": "Hekl01999", "f": "Manx cat Latte.jpg", "lic": "CC0", "r": 1.285}, "mau-1": {"au": "liz west from Boxborough, MA", "f": "Egyptian Mau Bronze.jpg", "lic": "CC BY 2.0", "r": 1.273}, "mau-2": {"au": "Achet Aton", "f": "RoyalNefertt Serket of AchetAton.jpg", "lic": "CC BY-SA 4.0", "r": 1.5}, "mist-1": {"au": "Regis2007", "f": "Australian Mist.jpg", "lic": "CC BY-SA 3.0", "r": 0.983}, "munchkin-1": {"au": "Tasy Hong", "f": "Munchkin cat 2.jpg", "lic": "CC0", "r": 1.5}, "munchkin-2": {"au": "Sg0668commons", "f": "Longhairedmunchkin.jpg", "lic": "CC BY 3.0", "r": 0.817}, "nebelung-1": {"au": "Nebelung", "f": "Aleksandr van Song de Chine.jpg", "lic": "CC BY-SA 3.0", "r": 0.57}, "neva-1": {"au": "selbst", "f": "Linusnevamasquarade.jpg", "lic": "CC BY-SA 3.0", "r": 1.27}, "neva-2": {"au": "Burgerhus", "f": "NevaMasqueradeFiona (cropped).jpg", "lic": "CC BY-SA 4.0", "r": 1.326}, "norweski-1": {"au": "User Carl-Johan Aberger on sv.wikipedia", "f": "Norskskogkatt Evita 3.JPG", "lic": "Public domain", "r": 1.022}, "norweski-2": {"au": "Gangburgondes", "f": "Dalaja-Doll-norvégien-ambre-blotched-tabby avec-blanc 2008 (cropped).jpg", "lic": "CC BY-SA 3.0", "r": 1.705}, "ocicat-1": {"au": "T. Bjornstad", "f": "Ocicat 13.06.07 015.jpg", "lic": "CC BY 2.5", "r": 1.328}, "ocicat-2": {"au": "Heikki Siltala - catza.net", "f": "Topspot La Colombina (Liina) OCI c 24 female kitten EX1.JPG", "lic": "CC BY 3.0", "r": 1.184}, "ojos-1": {"au": "cats.fandom.com", "f": "Ojos Azules from the USA.jpg", "lic": "CC BY-SA 3.0", "r": 0.738}, "orientalny-1": {"au": "Cats rule", "f": "Oriental Shorthair Blue Eyed White cat (juvenile).jpg", "lic": "CC BY-SA 3.0", "r": 1.198}, "orientalny-2": {"au": "Daly69", "f": "Fatale de la légende d'ali.jpg", "lic": "CC BY-SA 3.0", "r": 0.75}, "perski-1": {"au": "Optional at Persian Wikipedia", "f": "White Persian Cat.jpg", "lic": "GFDL", "r": 0.869}, "perski-2": {"au": "The original uploader was Lajoma at Finnish Wikipedia.", "f": "Persialainen.jpg", "lic": "CC BY-SA 3.0", "r": 0.714}, "peterbald-1": {"au": "Peterbald", "f": "Tamila the lilac tabby Peterbald cat.jpg", "lic": "Public domain", "r": 1.0}, "pixie-bob-1": {"au": "Nathalie Bent", "f": "Uptoyou duFarWestwithBePacific2.jpg", "lic": "CC BY-SA 3.0", "r": 1.333}, "pixie-bob-2": {"au": "Nathalie Bent", "f": "Jarnac Bepacific feb07.jpg", "lic": "CC BY 2.5", "r": 1.333}, "ragdoll-1": {"au": "CX23882-19", "f": "Ragdoll Blue Colourpoint.jpg", "lic": "Public domain", "r": 0.75}, "ragdoll-2": {"au": "Simone Johnsson", "f": "Ragdoll from Gatil Ragbelas.jpg", "lic": "CC BY-SA 2.0", "r": 1.056}, "rosyjski-1": {"au": "Misiolac", "f": "Kot rosyjski niebieski - sylwetka.jpg", "lic": "CC BY-SA 3.0", "r": 0.75}, "rosyjski-2": {"au": "Anna Utekhina http://kidsphoto.ru/", "f": "Russian blue kitten (cropped).jpg", "lic": "CC BY-SA 3.0", "r": 0.68}, "savannah-1": {"au": "Jason Douglas", "f": "Savannah Cat portrait.jpg", "lic": "Public domain", "r": 0.666}, "selkirk-1": {"au": "Ciaccia at English Wikipedia", "f": "Selkirk rex cinnamon.png", "lic": "CC BY 3.0", "r": 1.326}, "serengeti-1": {"au": "Shandris at English Wikipedia", "f": "Serengetimalecat.jpg", "lic": "Public domain", "r": 1.285}, "sfinks-1": {"au": "George Balatsos", "f": "GreekSphynxCat1.png", "lic": "CC0", "r": 1.385}, "sfinks-2": {"au": "Dmitry Makeev", "f": "Sphynx - cat. img 031.jpg", "lic": "CC BY-SA 4.0", "r": 0.473}, "singapurski-1": {"au": "The original uploader was Squeezeweasel at English Wikipedia.", "f": "Raffles singapura cat.jpg", "lic": "CC BY-SA 2.5", "r": 0.75}, "singapurski-2": {"au": "Straits Singapuras", "f": "Singapura Cats.jpg", "lic": "CC BY-SA 4.0", "r": 1.5}, "snowshoe-1": {"au": "Cooseman22 at the English Wikipedia project", "f": "Snowshoe (cat).JPG", "lic": "CC BY 2.5", "r": 1.333}, "snowshoe-2": {"au": "Heikki Siltala", "f": "Hattikatin Lumipyry.JPG", "lic": "CC BY 3.0", "r": 1.486}, "sokoke-1": {"au": "The original uploader was SHD at English Wikipedia. A. Turto en:User:SHD (self m", "f": "Sokoke dalili.jpg", "lic": "CC BY-SA 2.5", "r": 1.337}, "sokoke-2": {"au": "Heikki Siltala https://catza.net/", "f": "Kimburu Sungura Sana of Moosegrove SOK n 22 (cropped).jpg", "lic": "CC BY 3.0", "r": 0.724}, "somalijski-1": {"au": "en:User:Red Ed", "f": "Blue Somali kitten age 3 months.jpg", "lic": "CC BY-SA 3.0", "r": 1.333}, "somalijski-2": {"au": "Матвеева Ирина Владимировна", "f": "Сомалийская кошка.jpg", "lic": "Public domain", "r": 0.713}, "syberyjski-1": {"au": "Heikki Siltala https://catza.net/", "f": "SC Alizarin Animal Beat SIB a 23.jpg", "lic": "CC BY 3.0", "r": 0.692}, "syberyjski-2": {"au": "Floofymarshmallow", "f": "Samiha's Siberian cat Moon Pie.jpg", "lic": "CC BY-SA 4.0", "r": 0.944}, "syjamski-1": {"au": "Talar", "f": "Тайский кот Луламей Тайская Легенда, Чемпион мира по системе WCF, окрас блю поинт 01 (cropped).jpg", "lic": "CC BY-SA 3.0", "r": 1.5}, "syjamski-2": {"au": "Meekahoo", "f": "Siamese cat Vaillante.JPG", "lic": "CC BY-SA 3.0", "r": 0.8}, "szkocki-1": {"au": "Szeryf123", "f": "Kot szkocki zwisło uchy niebieski.jpg", "lic": "CC BY-SA 4.0", "r": 0.75}, "szkocki-2": {"au": "Heikki Siltala", "f": "Scottish Fold - CFF cat show Heinola 2008-05-03 IMG 7882.JPG", "lic": "CC BY 3.0", "r": 0.842}, "szorstkowlosy-1": {"au": "Heikki Siltala", "f": "American Wirehair - CFF cat show Heinola 2008-05-04 IMG 8721.JPG", "lic": "CC BY 3.0", "r": 1.005}, "tiffanie-1": {"au": "Heikki Siltala", "f": "Tiffanie at cat show.jpg", "lic": "CC BY 3.0", "r": 0.829}, "tonkijski-1": {"au": "Wikiarea655", "f": "Tonkinese.gif", "lic": "CC BY-SA 3.0", "r": 1.263}, "tonkijski-2": {"au": "Luigi Leahy", "f": "Tonkinese Cat - Leo.jpg", "lic": "CC BY-SA 4.0", "r": 1.0}, "toyger-1": {"au": "Heikki Siltala", "f": "Toyger - Cornish Rex presentation show Riihimäki 2008-11-16 IMG 0101.JPG", "lic": "CC BY 3.0", "r": 1.081}, "van-1": {"au": "en:User:biseyli", "f": "Turkish Van Example2.jpg", "lic": "CC BY-SA 3.0", "r": 1.183}, "van-2": {"au": "Matsu1024", "f": "Turkish Van cat transparent (cropped).png", "lic": "CC BY-SA 4.0", "r": 0.576}, "york-1": {"au": "Nikki311 at the English Wikipedia project", "f": "Adult Kittie (s).jpg", "lic": "Public domain", "r": 1.339}};
+
+</script>
+<script>
+// Rasy kotów – część 1. Źródło: artykuły polskiej Wikipedii (pole wiki), stan na 1.12.2026.
+// s: krotka | pol | dluga | inna (bezwłose i kręcone)
+var RASY = [];
+RASY.push(
+{ id: 'abisynski', n: 'Kot abisyński', en: 'Abyssinian', kraj: 'Wielka Brytania', s: 'krotka', waga: '2,5–5 kg', od: 'XIX w.', wiki: 'Kot abisyński',
+  opis: 'Jedna z najstarszych ras. Planową hodowlę zaczęto w Wielkiej Brytanii w XIX wieku – pierwszym znanym abisyńczykiem była kotka Zula, uwieczniona na rysunku z 1868 roku. Dziś istnieją dwa typy: amerykański (smuklejszy, z większymi uszami) i europejski (mocniejszy, o mniej intensywnym kolorze).',
+  cechy: ['Ticking – każdy włos ma kilka ciemniejszych i jaśniejszych pasków, futro wygląda „przyprószone”', 'Bardzo duże uszy, szerokie u nasady; z tyłu ucha jaśniejszy „odcisk kciuka”', 'Duże migdałowe oczy z ciemną obwódką jak kreska eyelinera', 'Smukła, elegancka, umięśniona sylwetka, najczęściej rudobrunatna'],
+  char: 'Bardzo towarzyski, ciekawski i pełen energii. Szybko uczy się aportować, chodzi za człowiekiem krok w krok. Ze względu na brak agresji w Skandynawii pracuje przy felinoterapii.',
+  ciek: ['Według popularnej, ale nieprawdopodobnej legendy rasa pochodzi z Abisynii (dzisiejszej Etiopii) i liczy tysiące lat.', 'Pierwszego abisyńczyka sprowadził do Polski ze Szwecji w 1994 roku sędzia FIFe Marek Chadaj.', 'Ciemniejszy wzór na tylnej stronie ucha nazywa się „odciskiem kciuka Mahometa”.'] },
+{ id: 'curl', n: 'Amerykański curl', en: 'American Curl', kraj: 'Stany Zjednoczone', s: 'pol', waga: '', od: '1981', wiki: 'Amerykański curl długowłosy',
+  opis: 'Rasa ze Stanów Zjednoczonych, znana od 1981 roku. Jej założycielką była bezpańska kotka Shulamit o uszach zagiętych w półksiężyc – cechę tę odziedziczyły jej kocięta.',
+  cechy: ['Uszy łukowato wywinięte do tyłu', 'Półdługa sierść prawie bez wełnistego podszerstka', 'Ogon tak długi jak ciało', 'Głowa w kształcie ściętego stożka, duże migdałowe oczy'],
+  char: 'Zrównoważony, serdeczny i łagodny, lubi się bawić nawet jako dorosły. Aktywnie szuka towarzystwa człowieka, dobry dla rodzin z dziećmi.',
+  ciek: ['Kocięta rodzą się z normalnymi uszami – zawijają się one dopiero w pierwszych dniach życia.', 'Wyróżnia się trzy stopnie zakrzywienia uszu: lekkie, średnie i wyraźne.'] },
+{ id: 'amerykanski', n: 'Kot amerykański krótkowłosy', en: 'American Shorthair', kraj: 'Stany Zjednoczone', s: 'krotka', waga: 'duży, krępy kot', od: 'XVII w.', wiki: 'Kot amerykański krótkowłosy',
+  opis: 'Naturalna rasa z Ameryki Północnej. Jej przodkami były europejskie koty, które przypłynęły z pierwszymi osadnikami w XVII wieku, by chronić statki, a potem farmy i urzędy pocztowe przed gryzoniami. Przez lata uchodził za zwykłego dachowca; obecną nazwę przyjęto dopiero w latach 60. XX wieku.',
+  cechy: ['Masywna, muskularna, atletyczna budowa', 'Szeroka, okrągła głowa z mocną żuchwą', 'Krótka, gęsta, nieco szorstka i błyszcząca sierść', 'Najbardziej ceniony: srebrzysty pręgowany (czarne pręgi na srebrnym tle)'],
+  char: 'Spokojny i przyjacielski, dobrze dogaduje się z innymi zwierzętami. Bystry i ciekawy świata, chętnie poluje. Miauczy rzadko; potrafi sam organizować sobie zabawę.',
+  ciek: ['Na pokładzie żaglowca Mayflower podobno płynął „krótkowłosy, wielokolorowy kot”.', 'Należał do pierwszych pięciu ras zarejestrowanych w 1906 roku przez amerykańskie stowarzyszenie CFA.', 'Na pierwszej amerykańskiej wystawie kotów w Madison Square Garden (1895) pokazano 46 kotów tej rasy.'] },
+{ id: 'szorstkowlosy', n: 'Kot amerykański szorstkowłosy', en: 'American Wirehair', kraj: 'Stany Zjednoczone', s: 'inna', waga: '', od: '1966', wiki: 'Kot amerykański szorstkowłosy',
+  opis: 'Rasa powstała po tym, jak w 1966 roku kotka amerykańska krótkowłosa urodziła kocię o nietypowej sierści. Hodowczyni utrwaliła tę mutację genu i tak powstała nowa rasa, coraz popularniejsza w USA.',
+  cechy: ['Sztywna, szorstka, pokręcona sierść – jak druciana', 'Bardzo silny, grubokościsty', 'Szeroka klatka piersiowa, szeroki pysk i mocne szczęki'],
+  char: 'Lubi się bawić i przynosić zabawki, ale potrafi też sam znaleźć sobie zajęcie.',
+  ciek: ['Cała rasa wywodzi się od jednego kociaka z przypadkową mutacją sierści, urodzonego w 1966 roku.'] },
+{ id: 'am-bobtail', n: 'Amerykański bobtail', en: 'American Bobtail', kraj: 'Stany Zjednoczone', s: 'pol', waga: 'średni do dużego', od: 'lata 60. XX w.', wiki: 'Amerykański bobtail',
+  opis: 'Rzadka rasa o krótkim, grubym, jakby „ściętym” ogonie, wyhodowana w Ameryce w latach 60. XX wieku. Uznana przez TICA w 1989 roku. Krótki ogon to efekt dominującej mutacji genetycznej.',
+  cechy: ['Ogon długości 1/3–1/2 zwykłego kociego ogona', 'Krępe, mocne ciało, tylne łapy dłuższe od przednich', '„Dziki”, pręgowany wygląd przypominający rysia', 'Sierść krótka lub długa, bardziej kudłata niż puszysta'],
+  char: 'Chętny do zabawy, energiczny i towarzyski. Domaga się uwagi miauczeniem lub wskakiwaniem na ręce; potrafi znaleźć wyjście z zamkniętego pomieszczenia.',
+  ciek: ['Według miejskiej legendy powstał ze skrzyżowania kota z rysiem – w rzeczywistości to spontaniczna mutacja.', 'Nie jest spokrewniony z japońskim bobtailem: u niego gen krótkiego ogona jest dominujący, u Japończyka recesywny.', 'Dojrzewa późno – dopiero w wieku 2–3 lat.'] },
+{ id: 'angora', n: 'Angora turecka', en: 'Turkish Angora', kraj: 'Turcja', s: 'pol', waga: '2,5–5 kg', od: 'rasa naturalna', wiki: 'Angora turecka',
+  opis: 'Naturalna rasa znana w Turcji od bardzo dawna, gdzie traktowano ją jak zwykłe koty domowe. Do Europy Zachodniej trafiła przez USA w drugiej połowie XX wieku.',
+  cechy: ['Długa, delikatna sylwetka', 'Półdługa sierść z charakterystycznym kołnierzem na szyi', 'Duże, lekko skośne, migdałowe oczy'],
+  char: '',
+  ciek: ['Nazwa pochodzi od Angory – dawnej nazwy Ankary, stolicy Turcji.', 'Angory nie boją się wody ani kąpieli.'] },
+{ id: 'mist', n: 'Australijski mist', en: 'Australian Mist', kraj: 'Australia', s: 'krotka', waga: '', od: '1976', wiki: 'Kot australijski mist',
+  opis: 'Rasę wyhodowała w 1976 roku dr Truda Straede. W jej żyłach płynie w połowie krew kotów burmskich, w 1/4 abisyńskich i w 1/4 zwykłych kotów krótkowłosych. W Australii bardzo popularna, poza nią mało znana.',
+  cechy: ['Drobne plamki (spotted) lub marmurkowy wzór na futrze', 'Krótkie, sprężyste futro', 'Okrągła główka z dużymi uszami i oczami', 'Oczy zawsze w odcieniach zieleni'],
+  char: 'Zgodne koty, które dobrze żyją w małych grupach. Kotki są bardzo opiekuńczymi matkami.',
+  ciek: ['Australia nie ma rodzimych kotów domowych – wszystkie przywieźli koloniści z Europy i Azji.', 'Australijczycy skracają nazwę rasy do „OzMist”.'] },
+{ id: 'azjatycki', n: 'Kot azjatycki krótkowłosy', en: 'Asian Shorthair', kraj: 'Wielka Brytania', s: 'krotka', waga: '', od: 'XX w.', wiki: 'Kot azjatycki krótkowłosy',
+  opis: 'Odmiana z tzw. grupy azjatyckiej, obejmującej koty o budowie kota burmskiego, ale w różnych umaszczeniach. Do tej grupy należą też burmilla i kot bombajski. Wywodzi się z Wielkiej Brytanii.',
+  cechy: ['Sylwetka jak u kota burmskiego', 'Krótka sierść w wielu umaszczeniach'],
+  char: '', ciek: ['Amerykańskie federacje mają swoje „azjatyckie” koty i stosują dla nich odrębne wzorce.'] },
+{ id: 'tiffanie', n: 'Kot azjatycki półdługowłosy', en: 'Tiffanie', kraj: 'Wielka Brytania', s: 'pol', waga: '', od: 'XX w.', wiki: 'Kot azjatycki półdługowłosy',
+  opis: 'Długowłosy kuzyn kota azjatyckiego krótkowłosego z grupy azjatyckiej. Pochodzi z Wielkiej Brytanii i nie jest uznawany w USA.',
+  cechy: ['Budowa kota burmskiego', 'Wyraźnie dłuższa, półdługa okrywa włosowa'],
+  char: '', ciek: ['Bywa nazywany Tiffanie – łatwo go pomylić z zupełnie inną amerykańską rasą Tiffany.'] },
+{ id: 'balijski', n: 'Kot balijski', en: 'Balinese', kraj: 'Stany Zjednoczone', s: 'pol', waga: '2–4 kg', od: 'lata 40.–50. XX w.', wiki: 'Kot balijski',
+  opis: 'Powstał przypadkiem – w miotach kotów syjamskich od dawna rodziły się pojedyncze kocięta z dłuższą sierścią. Hodowcy początkowo je ukrywali, ale w połowie XX wieku wyodrębniono je jako osobną rasę. Do Europy trafił dopiero w 1973 roku.',
+  cechy: ['Wygląd kota syjamskiego, ale z półdługą, jedwabistą sierścią', 'Ciemniejsze znaczenia (point) na pysku, uszach, łapach i ogonie', 'Zawsze niebieskie, migdałowe oczy', 'Długi ogon pokryty futrem jak pióropusz', 'Głowa w kształcie długiego klina'],
+  char: 'Bardzo inteligentny i uczuciowy, stale potrzebuje bliskości człowieka i często głośno domaga się uwagi. Szybko się uczy, np. aportować; zaniedbany potrafi narobić szkód.',
+  ciek: ['Nazwa pochodzi od tancerek z indonezyjskiej wyspy Bali – te koty poruszają się równie płynnie i wdzięcznie.', 'Kocięta rodzą się całkiem białe – umaszczenie rozwija się dopiero z wiekiem.', 'Mimo długiej sierści prawie nie wymaga pielęgnacji – nie ma podszerstka.'] },
+{ id: 'bengalski', n: 'Kot bengalski', en: 'Bengal', kraj: 'Stany Zjednoczone', s: 'krotka', waga: '3–8 kg', od: '1963 / lata 80.', wiki: 'Kot bengalski',
+  opis: 'Rasa powstała ze skrzyżowania dzikiego kotka bengalskiego z kotem domowym. Pierwsze kocię uzyskała w 1963 roku Jean Sugden Mill, a właściwy program hodowlany ruszył w 1980 roku. TICA uznała rasę w 1986 roku. Nazywany też leopardetą.',
+  cechy: ['Cętki jak u lamparta (rozety, „odciski łapy”) lub marmurki', 'Błyszczące futro – tzw. efekt glitter', 'Litera „M” na czole i poprzeczne paski na policzkach', 'Długi, umięśniony tułów, mała głowa, gruby ogon z czarnym końcem'],
+  char: 'Energiczny i bardzo inteligentny: uczy się aportować, chodzić na smyczy i reagować na imię. Lubi wodę, dobrze pływa, wspina się na drzewa. Potrafi wydawać dźwięki podobne do gaworzenia dziecka.',
+  ciek: ['Kocury z pierwszych pokoleń krzyżówek są bezpłodne – płodność pojawia się dopiero od czwartego pokolenia.', 'Hybrydy badano kiedyś, szukając sposobu walki z białaczką – dziki kotek bengalski nie choruje na białaczkę kotów.', 'Lśniące futro zawdzięcza m.in. domieszce krwi egipskiego mau.'] },
+{ id: 'birmanski', n: 'Kot birmański', en: 'Sacred Birman', kraj: 'Francja', s: 'pol', waga: '', od: 'lata 20. XX w.', wiki: 'Kot birmański',
+  opis: 'Półdługowłosa rasa owiana legendami o świątynnych kotach z Birmy. W rzeczywistości uzyskano ją we Francji z kotów europejskich, syjamskich i perskich – legenda miała pomóc w sprzedaży kociąt. Pierwszy raz pokazano go na wystawie w 1925 roku.',
+  cechy: ['Umaszczenie colourpoint – ciemny pysk, uszy, łapy i ogon', 'Śnieżnobiałe „rękawiczki” na przednich łapach i „ostrogi” na tylnych', 'Szafirowoniebieskie oczy', 'Okrągła głowa, „rzymski” nos, jedwabiste futro'],
+  char: 'Przyjacielski, inteligentny i towarzyski, ale nie nachalny. Bardzo lubi dzieci, nie lubi samotności; często wybiera sobie jednego ulubionego domownika.',
+  ciek: ['Nie myl go z kotem burmskim (burmańskim) – to zupełnie inna rasa!', 'Białe skarpetki ma tylko ta rasa; trudno wyhodować kota z idealnie symetrycznymi „rękawiczkami”.', 'Według legendy koty te były czczone w birmańskim klasztorze jako wcielenia zmarłych mnichów.'] },
+{ id: 'brytyjski', n: 'Kot brytyjski krótkowłosy', en: 'British Shorthair', kraj: 'Wielka Brytania', s: 'krotka', waga: '4–9 kg', od: 'XIX w.', wiki: 'Kot brytyjski krótkowłosy',
+  opis: 'Rasa wywodząca się od kotów domowych z Wysp Brytyjskich (legenda wiąże ich przodków z legionami rzymskimi). Po II wojnie światowej populację wzmocniono, krzyżując ją z niebieskim kotem perskim.',
+  cechy: ['Krępe, muskularne ciało i szeroka klatka piersiowa', 'Duża, okrągła głowa z pełnymi policzkami – „uśmiechnięta” mordka', 'Krótki, prosty, szeroki nos', 'Gęsta, pluszowa sierść; najsłynniejsza odmiana jest niebieskoszara', 'Duże, okrągłe oczy, często pomarańczowe'],
+  char: '',
+  ciek: ['To największa rasa wśród kotów krótkowłosych.', 'Lewis Carroll wzorował Kota z Cheshire z „Alicji w krainie czarów” na „uśmiechniętym” kocie brytyjskim.'] },
+{ id: 'brytyjski-dl', n: 'Kot brytyjski długowłosy', en: 'British Longhair', kraj: 'Wielka Brytania', s: 'dluga', waga: 'duży kot', od: 'lata 50. XX w.', wiki: 'Kot brytyjski długowłosy',
+  opis: 'Długowłosa odmiana powstała, gdy po II wojnie światowej koty brytyjskie krzyżowano z niebieskimi persami, by wzmocnić populację.',
+  cechy: ['Budowa kota brytyjskiego: krępy, okrągła głowa, krótkie łapy', 'Odstające, puszyste, gęste futro z kryzą na szyi i „portkami”', 'Ogon tworzący pióropusz', 'Najczęściej niebieski lub liliowy'],
+  char: 'Kocięta są bardzo energiczne, dorosłe koty spokojne. Nie lubią się wspinać po meblach. Dumne, pewne siebie i ciekawskie, szybko przywiązują się do opiekuna.',
+  ciek: ['Jego przodkowie to kot brytyjski krótkowłosy i kot perski.'] },
+{ id: 'burmski', n: 'Kot burmski', en: 'Burmese', kraj: 'Birma / USA', s: 'krotka', waga: '3–4 kg', od: '1930', wiki: 'Kot burmski',
+  opis: 'Rasa wywodząca się od kotek z Birmy. Współczesną hodowlę zapoczątkowała w 1930 roku brązowa kotka Wong Mau, przywieziona do San Francisco przez dr. Josepha Thompsona. CFA uznała rasę w 1936 roku. Należy do grupy azjatyckiej.',
+  cechy: ['Zwarta, muskularna budowa – „cegła owinięta w jedwab”', 'Okrągła głowa i duże, okrągłe, żółte lub złote oczy', 'Krótka, jedwabista, lśniąca sierść bez podszerstka', 'Podstawowe umaszczenie: ciepły, ciemny brąz (soboli)'],
+  char: 'Akceptuje inne zwierzęta, ale ciężko znosi samotność. Typowo domowy kot – nie powinien wędrować sam po okolicy.',
+  ciek: ['Ze względu na piękne futro koty burmskie nazywa się „kocimi sobolami”.', 'Kolor futra zależy od temperatury: w cieple jaśnieje, w chłodzie ciemnieje.', 'Rasa ma nawet własny herb z pawiem – symbolem Birmy – i dewizą „Inteligencja – Godność – Uczuciowość”.', 'W dawnych świątyniach zwano je „świątynną strażą”, bo jasne plamki nad oczami wyglądały jak zawsze otwarte oczy.'] },
+{ id: 'burmilla', n: 'Burmilla', en: 'Burmilla', kraj: 'Wielka Brytania', s: 'krotka', waga: '', od: '1981', wiki: 'Burmilla',
+  opis: 'Rasa z grupy azjatyckiej, powstała w Wielkiej Brytanii w 1981 roku. Nazywana też azjatyckim kotem cieniowanym (srebrzystym).',
+  cechy: ['Srebrzystobiałe futro z ciemniejszymi końcówkami włosów – wokół sylwetki „aureola”', 'Zaokrąglona głowa, szeroko rozstawione uszy', 'Duże, lekko skośne oczy'],
+  char: 'Średnio aktywny, czuły i towarzyski.',
+  ciek: ['Ciemniejsza jest tylko końcówka włosa – około 1/8 jego długości.'] },
+{ id: 'chausie', n: 'Chausie', en: 'Chausie', kraj: 'Stany Zjednoczone', s: 'krotka', waga: 'duży kot', od: 'lata 60.–70. XX w.', wiki: 'Chausie',
+  opis: 'Hybryda kota domowego z dzikim kotem błotnym (Felis chaus). Zarejestrowana w TICA w 1995 roku, od 2013 roku może zdobywać tytuł championa.',
+  cechy: ['Wygląd dzikiego łowcy: smukły, muskularny, długonogi', 'Długie, szerokie, wysoko osadzone uszy', 'Umaszczenie czarne, brązowe ticked lub srebrne', 'Złociste lub żółte oczy'],
+  char: 'Bardzo inteligentny i przywiązany do człowieka. Wymagający i dość „gadatliwy”, a zarazem łagodny i towarzyski.',
+  ciek: ['Jego dzikim przodkiem jest kot błotny żyjący w Azji.'] },
+{ id: 'cornish', n: 'Cornish rex', en: 'Cornish Rex', kraj: 'Wielka Brytania', s: 'inna', waga: '', od: 'lata 50. XX w.', wiki: 'Kot cornish rex',
+  opis: 'W latach 50. zwykła szylkretowa kotka Serena urodziła w Kornwalii kocurka o falującej, krótkiej sierści – Kallibunkera. Od niego wywodzi się cała rasa, uznana w Anglii w 1967 roku, a w USA w 1979 roku.',
+  cechy: ['Krótka, falująca, pluszowa sierść', 'Bardzo smukła sylwetka i wąska talia', 'Ogromne, wysoko osadzone uszy', 'Bardzo długie nogi – tylne dłuższe od przednich'],
+  char: 'Żywy, wesoły i ciekawski. Uwielbia gonitwy; w zabawie w ogóle nie używa pazurów. Nie lubi zostawać sam.',
+  ciek: ['Nazwa rasy pochodzi od Kornwalii (Cornwall) – regionu, w którym urodził się Kallibunker.', 'Pierwszy cornish rex był synem zwykłej „dachówki”.'] },
+{ id: 'cymric', n: 'Cymric', en: 'Cymric', kraj: 'Kanada / USA', s: 'pol', waga: '', od: 'ok. 1960', wiki: 'Cymric',
+  opis: 'Długowłosa odmiana kota manx. Około 1960 roku w miotach manxów zaczęły się pojawiać długowłose kocięta – początkowo je eliminowano, potem utrwalono jako rasę. Pierwsza uznała ją kanadyjska Canadian Cat Association.',
+  cechy: ['Brak ogona lub bardzo krótki ogon', 'Półdługa sierść i „zaokrąglone” kształty', 'Krótki grzbiet i głębokie boki'],
+  char: 'Umiarkowanie aktywny i inteligentny, lubi się bawić, żyje w zgodzie z innymi zwierzętami.',
+  ciek: ['Inna nazwa rasy to „długowłosy manx”.'] },
+{ id: 'devon', n: 'Devon rex', en: 'Devon Rex', kraj: 'Wielka Brytania', s: 'inna', waga: '', od: '1960', wiki: 'Devon rex',
+  opis: 'W 1960 roku w Buckfastleigh w hrabstwie Devon Beryl Cox zauważyła dziko żyjącego kocura o pofalowanej sierści. Jego synem był kędzierzawy Kirlee – założyciel rasy. GCCF uznała ją w 1967 roku.',
+  cechy: ['Miękka, falista, krótka sierść', 'Bardzo duże uszy osadzone nisko po bokach głowy', 'Głowa w kształcie diamentu, krótki pysk, duże owalne oczy', 'Drobna, szczupła budowa'],
+  char: 'Towarzyski kot o „psim” charakterze – Kirlee chodził na smyczy i machał ogonem.',
+  ciek: ['Krzyżówka devona z cornish reksem dała kocięta o gładkiej sierści – dowód, że za kręcone futro obu ras odpowiadają różne geny.', 'Pierwszego kocura tej rasy zauważono przy nieczynnej kopalni cyny.'] },
+{ id: 'donski', n: 'Doński sfinks', en: 'Donskoy', kraj: 'Rosja', s: 'inna', waga: '', od: '1987', wiki: 'Kot doński sfinks',
+  opis: 'Rzadka rasa nagich kotów. Pierwszy kot – kotka Warwara – urodził się w 1987 roku w Rostowie nad Donem, stąd nazwa „sfinks znad Donu”. FIFe wstępnie uznała rasę w 2006 roku.',
+  cechy: ['Kot nagi, z mnóstwem zmarszczek', 'Mocny kościec', 'Wysoko postawione uszy, prześwitujące pod światło', 'Kręcone wibrysy (wąsy)'],
+  char: 'Bardzo przywiązany do właściciela, wesoły i łagodny. Chętnie przesiaduje na kolanach, choć nie lubi nadmiernych pieszczot.',
+  ciek: ['Kocięta rodzą się z delikatną sierścią, która znika, zanim kot skończy rok.', 'Ma podwyższoną temperaturę ciała – w dotyku jest wyraźnie ciepły.'] },
+{ id: 'egejski', n: 'Kot egejski', en: 'Aegean', kraj: 'Grecja', s: 'pol', waga: '', od: 'rasa naturalna', wiki: 'Kot egejski',
+  opis: 'Naturalna rasa z greckich Cyklad. Prace hodowlane zaczęli greccy hodowcy na początku lat 90. XX wieku. To jedyna naturalna grecka rasa kotów, powszechna w Grecji.',
+  cechy: ['Wygląd typowego wyspiarskiego kota – często biały z kolorowymi łatami', 'Półdługa sierść'],
+  char: '', ciek: ['Uważany za jedyną naturalną grecką rasę kotów.'] },
+{ id: 'mau', n: 'Egipski mau', en: 'Egyptian Mau', kraj: 'Egipt', s: 'krotka', waga: '', od: 'lata 50. XX w.', wiki: 'Kot egipski mau',
+  opis: 'Jedna z niewielu naturalnie cętkowanych ras. Wyhodowana w latach 50. XX wieku, prawdopodobnie w Egipcie. CFA zatwierdziła ją w 1968 roku. Hodowcy chcieli uzyskać koty podobne do tych ze starożytnych egipskich malowideł.',
+  cechy: ['Wyraźne, oddzielne cętki – są nawet na skórze', 'Agrestowozielone oczy z ciemnymi liniami jak makijaż', 'Na czole znak „M” lub „skarabeusz”', 'Fałd luźnej skóry między kolanem a bokiem, jak u geparda'],
+  char: 'Żywy, odważny i chętny do zabawy. Przywiązuje się do jednej lub dwóch osób, wobec obcych bywa nieufny. Ma melodyjny głos.',
+  ciek: ['„Mau” znaczy w języku średnioegipskim po prostu „kot”.', 'Cętki egipskiego mau widać nie tylko na futrze, lecz także na skórze.', 'Cieszy się z wesoło drgającym ogonem – wygląda to jak znaczenie terenu.'] },
+{ id: 'egzotyczny', n: 'Kot egzotyczny', en: 'Exotic Shorthair', kraj: 'Stany Zjednoczone', s: 'krotka', waga: '3–6 kg', od: '1966', wiki: 'Kot egzotyczny',
+  opis: 'Powstał w latach 60. XX wieku ze skrzyżowania amerykańskiego kota krótkowłosego z kotem perskim. CFA uznała go w 1966 roku. Dziś to w zasadzie „pers w krótkim futrze” – może być krzyżowany już tylko z persami.',
+  cechy: ['Budowa i płaski pyszczek kota perskiego', 'Gęsta, krótka, odstająca, pluszowa sierść', 'Duże, okrągłe, szeroko rozstawione oczy', 'Małe, nisko osadzone, zaokrąglone uszy'],
+  char: 'Spokojny, łagodny i uczuciowy, bardzo przywiązuje się do właściciela. Cichy – zwykle cierpliwie czeka na uwagę. Często pracuje przy felinoterapii.',
+  ciek: ['Najsłynniejszy fikcyjny przedstawiciel rasy to Garfield.', 'Na początku koty te nazywano „sterling” – od srebrnego futra.', 'Płaski nos i duże oczy wymagają troski: zdarza się łzawienie i kłopoty z oddychaniem.'] },
+{ id: 'europejski', n: 'Kot europejski krótkowłosy', en: 'European Shorthair', kraj: 'Europa', s: 'krotka', waga: '3,5–4 kg', od: 'uznany w 1982', wiki: 'Kot europejski krótkowłosy',
+  opis: 'Naturalna rasa, którą FIFe uznała w 1982 roku, by chronić pierwotne geny kotów żyjących w Europie od wieków. Zwany czasem kotem celtyckim. To rasowy odpowiednik „zwykłego” europejskiego kota domowego.',
+  cechy: ['Ciało średnie do dużego, proporcjonalne, bez przesady', 'Najbardziej pierwotne umaszczenie to pręgowanie: tygrysie, cętkowane lub marmurkowe', 'Okrągłe oczy w różnych kolorach', 'Głowa nieco dłuższa niż szeroka'],
+  char: '',
+  ciek: ['Wzór marmurkowy był prawdopodobnie wzorem wyjściowym dla innych rodzajów pręgowania.', 'Rasa nie jest szczególnie narażona na choroby.'] },
+{ id: 'german-rex', n: 'German rex', en: 'German Rex', kraj: 'Niemcy', s: 'inna', waga: '', od: '1946 / 1951', wiki: 'Kot german rex',
+  opis: 'Najstarsza rasa kota o kręconej sierści. Pierwsze koty pojawiły się w 1946 roku, rasę oficjalnie zapoczątkowano w 1951 roku. Uznają ją FIFe i LOOF; jest bardzo rzadka.',
+  cechy: ['Krótkie, puszyste futro z loczkami – „owczy kożuszek”', 'Brak włosów ościstych, futro miękkie jak zamsz', 'Umaszczenia jak u kota europejskiego'],
+  char: '', ciek: ['Po polsku nazywany też „niemieckim reksem”.'] },
+{ id: 'himalajski', n: 'Kot himalajski (colourpoint)', en: 'Himalayan', kraj: 'Stany Zjednoczone', s: 'dluga', waga: '', od: 'XX w.', wiki: 'Himalayan (rasa kota)',
+  opis: 'Rasa powstała ze skrzyżowania kotów perskich z syjamskimi. W USA nazywana himalayan, w pozostałych krajach – colourpoint (pers colourpoint).',
+  cechy: ['Długa, puszysta sierść kota perskiego', 'Ciemniejsze znaczenia na pysku, uszach, łapach i ogonie jak u syjama', 'Niebieskie oczy', 'Płaski pyszczek'],
+  char: '', ciek: ['Wyraz pyszczka sprawia wrażenie, jakby kot był cały czas zdenerwowany.'] },
+{ id: 'japonski', n: 'Japoński bobtail', en: 'Japanese Bobtail', kraj: 'Japonia', s: 'krotka', waga: '2,5–4 kg', od: 'od stuleci', wiki: 'Kot japoński bobtail',
+  opis: 'Rasa żyjąca w Japonii od stuleci. Odkryli ją dla świata amerykańscy sędziowie kociej sztuki – CFA uznała ją w 1971 roku. Krótki ogon to efekt recesywnej mutacji.',
+  cechy: ['Bardzo krótki ogon (do 10 cm), zakrzywiony jak pompon', 'Trójkątna głowa z wysokimi kośćmi policzkowymi', 'Duże uszy i owalne, skośne oczy', 'Klasyczne umaszczenie mi-ke: białe z rudymi i czarnymi łatami'],
+  char: '',
+  ciek: ['W Japonii uważa się, że przynosi szczęście, zwłaszcza trójkolorowy mi-ke („trzy futra”).', 'To kot z figurki maneki-neko – „kota szczęścia” z uniesioną łapką.', 'Lubi kąpiele.'] },
+{ id: 'jawajski', n: 'Kot jawajski', en: 'Javanese', kraj: 'Stany Zjednoczone', s: 'pol', waga: '2,5–5 kg', od: '1979', wiki: 'Kot jawajski',
+  opis: 'Rasa powstała ze skrzyżowania kota balijskiego z krótkowłosym kotem orientalnym. Przypomina balijczyka, ale ma jednolitą barwę sierści.',
+  cechy: ['Półdługa, jedwabista sierść bez podszerstka', 'Jednolite umaszczenie zamiast znaczeń point', 'Zielone, migdałowe oczy', 'Trójkątna głowa, duże uszy, cienki długi ogon'],
+  char: 'Żywotny, ciekawski i inteligentny jak koty orientalne; łatwo się uczy i lubi polować.',
+  ciek: ['Skoro przodkiem był kot balijski, rasę nazwano od sąsiedniej wyspy – Jawy.'] },
+{ id: 'kartuski', n: 'Kot kartuski', en: 'Chartreux', kraj: 'Francja', s: 'krotka', waga: '', od: 'XV–XVIII w.', wiki: 'Kot kartuski',
+  opis: 'Stara francuska rasa, być może kiedyś najpowszechniejsza we Francji. Pierwszą udokumentowaną wzmiankę zostawił przyrodnik Buffon w XVIII wieku. Po I wojnie światowej uratowali ją europejscy hodowcy.',
+  cechy: ['Niebieskoszare futro', 'Budowa podobna do kota brytyjskiego, ale głowa wpisana w trapez', 'Prosty nos bez wyraźnego załamania', 'Pomarańczowe oczy'],
+  char: 'Bardzo inteligentny – potrafi nauczyć się włączać radio czy otwierać drzwi. Aportuje jak pies. Rzadko miauczy, za to bardzo głośno mruczy.',
+  ciek: ['Według legendy przodków kartuzów przywieźli z Bliskiego Wschodu krzyżowcy, którzy wstąpili do zakonu kartuzów.', 'Francuscy rolnicy cenili go jako znakomitego łowcę myszy.'] },
+{ id: 'korat', n: 'Korat', en: 'Korat', kraj: 'Tajlandia', s: 'krotka', waga: '', od: 'dawna rasa', wiki: 'Korat',
+  opis: 'Muskularny, wysmukły kot średniej wielkości o srebrzystoniebieskiej sierści.',
+  cechy: ['Srebrzystoniebieska sierść', 'Okrągła głowa, szeroko rozstawione oczy', 'Oczy za młodu bursztynowe, około 2. roku życia stają się zielone'],
+  char: 'Spokojny, towarzyski i skłonny do zabawy.',
+  ciek: ['Kolor oczu korata zmienia się z wiekiem – z bursztynowego na zielony.'] }
+);
+
+</script>
+<script>
+// Rasy kotów – część 2. Źródło: artykuły polskiej Wikipedii (pole wiki).
+RASY.push(
+{ id: 'laperm', n: 'LaPerm', en: 'LaPerm', kraj: 'Stany Zjednoczone', s: 'inna', waga: '', od: '1982', wiki: 'LaPerm',
+  opis: 'W marcu 1982 roku w sadzie Lindy Koehl w Oregonie pręgowana kotka Speedy urodziła sześcioro kociąt. Jedno było łyse, z dużymi uszami – po sześciu tygodniach pokryło się kręconym futerkiem. Kotkę nazwano Curly, a jej potomstwo dało początek rasie.',
+  cechy: ['Sprężyste loki i fale na całym ciele – jak po trwałej ondulacji', 'Duże, szeroko rozstawione uszy', 'Sierść krótka lub półdługa'],
+  char: 'Inteligentny i aktywny, szybko uczy się, jak dostać to, czego chce. Delikatny i czuły, chce być zawsze blisko człowieka; do późna zachowuje urok kociaka.',
+  ciek: ['Nazwa nawiązuje do „trwałej” (ang. perm) – fryzury z lokami.', 'Założycielka rasy, Curly, urodziła się prawie łysa; loki wyrosły jej po kilku tygodniach.'] },
+{ id: 'maine-coon', n: 'Maine Coon', en: 'Maine Coon', kraj: 'Stany Zjednoczone', s: 'dluga', waga: 'kocury 4,8–11 kg', od: 'XIX w.', wiki: 'Maine Coon',
+  opis: 'Jedna z najstarszych ras Ameryki Północnej i jeden z największych kotów domowych. Pochodzi z Nowej Anglii na północnym wschodzie USA. Pierwszy raz pokazany na wystawie w Nowym Jorku w 1860 roku; FIFe uznała go w 1983 roku.',
+  cechy: ['Bardzo duży, mocny kot', 'Duże, wysoko osadzone uszy z długimi pędzelkami jak u rysia', 'Obfite, wodoodporne futro z kryzą na szyi', 'Długi, puszysty ogon; najczęściej brązowy pręgowany'],
+  char: 'Wyjątkowo towarzyski i łatwy we współżyciu, mocno przywiązuje się do człowieka. Bardzo inteligentny, chętnie się uczy i łatwo przystosowuje do nowych warunków.',
+  ciek: ['Człon „coon” nawiązuje do legendy o krzyżówce kota z szopem praczem (ang. raccoon) – genetycznie to niemożliwe.', 'Według jednej z hipotez jego przodkami były norweskie koty leśne przywiezione przez wikingów.', 'Inna opowieść łączy rasę z kotami angora królowej Marii Antoniny.', 'Futro maine coona trzeba regularnie czesać – inaczej szybko tworzą się kołtuny.'] },
+{ id: 'manx', n: 'Kot manx', en: 'Manx', kraj: 'Wyspa Man', s: 'krotka', waga: '3,5–5,5 kg', od: 'dawna rasa', wiki: 'Kot manx',
+  opis: 'Rasa z wyspy Man na Morzu Irlandzkim, powstała najprawdopodobniej w wyniku przypadkowej mutacji. Jej znakiem rozpoznawczym jest brak ogona lub ogon szczątkowy.',
+  cechy: ['Brak ogona, ledwie wypukłość albo krótki kikut', 'Przednie łapy krótsze od tylnych – sylwetka trochę jak u królika', 'Masywny, mocny szkielet', 'Sierść krótka lub długa, w każdym umaszczeniu'],
+  char: 'Spokojny i przyjazny, mocno przywiązuje się do opiekuna. Bardzo terytorialny – „pilnuje” domu. Nie boi się wody i lubi jazdę samochodem.',
+  ciek: ['Według legendy Noe przyciął wrotami arki ogon spóźnionemu kotu – i dlatego jego potomkowie rodzą się bez ogona.', 'Polski zespół Varius Manx wziął nazwę od tej rasy, a w 2018 roku nagrał piosenkę „Kot bez ogona”.'] },
+{ id: 'munchkin', n: 'Munchkin', en: 'Munchkin', kraj: 'Stany Zjednoczone', s: 'krotka', waga: '', od: '1983', wiki: 'Munchkin (rasa kota)',
+  opis: 'Rasa o wyjątkowo krótkich nogach, powstała w 1983 roku w Luizjanie. Krótkie kończyny to skutek mutacji powodującej achondroplazję. TICA uznała ją w 1994 roku, ale wiele organizacji odmawia uznania ze względu na zdrowie kotów.',
+  cechy: ['Bardzo krótkie łapy przy normalnej długości tułowia', 'Sierść krótka lub długa, w różnych barwach'],
+  char: '',
+  ciek: ['Mutacja munchkinów bywa związana z wadami kręgosłupa i klatki piersiowej – dlatego rasa budzi spory.', 'Około 25% płodów z tą mutacją nie przeżywa.'] },
+{ id: 'nebelung', n: 'Nebelung', en: 'Nebelung', kraj: 'Stany Zjednoczone', s: 'pol', waga: '', od: '1984', wiki: 'Kot nebelung',
+  opis: 'Współczesna rasa z lat 80. XX wieku, blisko spokrewniona z kotem rosyjskim niebieskim, ale uznawana za osobną. Zaczęła się w 1984 roku w Denver od długowłosego, niebieskiego kocurka Siegfrieda; później urodziła się kotka Brunhilde. TICA uznała rasę w 1987 roku.',
+  cechy: ['Półdługa, jedwabista, jednolicie niebieskoszara sierść', 'Srebrzyste końcówki włosów – wokół kota poświata jak mgła', 'Intensywnie zielone oczy', 'Długi, puszysty ogon jak pióropusz'],
+  char: 'Zrównoważony, łagodny i raczej introwertyczny. Silnie przywiązuje się do wybranej osoby, wobec obcych jest powściągliwy. Cichy; źle znosi hałas i chaos.',
+  ciek: ['Nazwa pochodzi od niemieckiego Nebel – „mgła”.', 'Imiona pierwszych kotów, Siegfried i Brunhilde, pochodzą z germańskiej „Pieśni o Nibelungach”.'] },
+{ id: 'neva', n: 'Neva Masquerade', en: 'Neva Masquerade', kraj: 'Rosja', s: 'pol', waga: '', od: 'standard 1987', wiki: 'Neva Masquarade',
+  opis: 'Półdługowłosa rasa z Rosji, blisko związana z kotem syberyjskim, uznana przez FIFe w 2008 roku. Legenda mówi, że koty z ciemnymi znaczeniami pojawiły się w okolicach Petersburga w XVII wieku z krzyżówek syberyjczyków z modnymi wtedy syjamami.',
+  cechy: ['Budowa kota syberyjskiego – duży, z gęstym futrem', 'Ciemna „maseczka” na pyszczku i znaczenia point', 'Wyłącznie niebieskie oczy'],
+  char: 'Żywy, ciekawski, przyjacielski i lojalny. Dobrze znosi podróże, jest nieco głośniejszy od syberyjczyków. Lubi wspinaczkę i skoki, unika bójek.',
+  ciek: ['Nazwa łączy rzekę Newę płynącą przez Petersburg z balami maskowymi rosyjskich władców.', 'Kocięta rodzą się całkiem białe – znaczenia pojawiają się później.'] },
+{ id: 'norweski', n: 'Kot norweski leśny', en: 'Norwegian Forest Cat', kraj: 'Norwegia', s: 'pol', waga: '5–9 kg', od: 'rasa naturalna', wiki: 'Kot norweski leśny',
+  opis: 'Naturalna rasa przystosowana do chłodnego klimatu Skandynawii. Jedna z teorii mówi, że jego przodków przywieźli wikingowie z Wysp Brytyjskich. Wzorzec i uznanie FIFe otrzymał w latach 70. XX wieku.',
+  cechy: ['Podwójne, wodoodporne futro', 'Kryza wokół szyi i „portki” na tylnych łapach', 'Pędzelki na uszach jak u rysia', 'Głowa w kształcie trójkąta równobocznego z prostym profilem'],
+  char: 'Inteligentny, przywiązany do domu i właściciela, wobec obcych nieufny. Bawi się i przyjmuje pieszczoty, ale tylko wtedy, gdy sam chce. Świetny łowca.',
+  ciek: ['Po norwesku nazywa się „norsk skogkatt”.', 'Jego futro prawie nie przemaka i rzadko się kołtuni – wystarczy czesać je raz w tygodniu.'] },
+{ id: 'ocicat', n: 'Ocicat', en: 'Ocicat', kraj: 'Stany Zjednoczone', s: 'krotka', waga: '4–8 kg', od: '1964', wiki: 'Ocicat',
+  opis: 'Rasa uzyskana z kotów syjamskich, abisyńskich i amerykańskich krótkowłosych. Pierwsze kocię urodziło się w 1964 roku w miocie eksperymentalnym; w USA rasę uznano w 1986 roku. Wygląda jak dziki kot, ale nie ma w sobie dzikiej krwi.',
+  cechy: ['Wyraźne, ciemne cętki na jaśniejszym tle', 'Co najmniej pięć ciemnych pierścieni na ogonie', 'Znak „M” na czole i ciemny „makijaż” wokół oczu', 'Smukły, ale umięśniony; oczy w każdym kolorze oprócz niebieskiego'],
+  char: 'Wesoły, przywiązany do właściciela, lubi dzieci i może żyć z innymi kotami i psem. Ma silny charakter i nie znosi samotności.',
+  ciek: ['Nazwa nawiązuje do ocelota – dzikiego kota, którego przypomina.', 'Smukłą sylwetkę odziedziczył po syjamach, a cętkowane futro po abisyńczykach.', 'W Polsce hodowany od 1997 roku.'] },
+{ id: 'ojos', n: 'Ojos Azules', en: 'Ojos Azules', kraj: 'Stany Zjednoczone', s: 'krotka', waga: '', od: '1984', wiki: 'Ojos Azules',
+  opis: 'Bardzo rzadka rasa odkryta w 1984 roku w Nowym Meksyku wśród dziko żyjących kotów. Pierwszą kotką była szylkretowa Cornflower. W 1992 roku znano tylko dziesięć kotów tej rasy.',
+  cechy: ['Ciemnoniebieskie oczy przy każdym umaszczeniu', 'Brak innego wzorca wyglądu – rozpoznaje się ją wyłącznie po oczach'],
+  char: '',
+  ciek: ['Nazwa po hiszpańsku znaczy „niebieskie oczy”.', 'Zwykle niebieskie oczy mają koty białe lub point – tutaj mają je koty każdej maści.'] },
+{ id: 'orientalny', n: 'Kot orientalny', en: 'Oriental Shorthair', kraj: 'Wielka Brytania', s: 'krotka', waga: '', od: 'XX w.', wiki: 'Kot orientalny',
+  opis: 'Rasa z tej samej grupy co kot syjamski – ma identyczną budowę, a różni się tylko umaszczeniem. Zamiast znaczeń point może mieć około czterdziestu różnych odmian barwnych.',
+  cechy: ['Bardzo smukła sylwetka i giętki grzbiet', 'Klinowata głowa i ogromne uszy', 'Skośne, migdałowe oczy, zwykle zielone', 'Jednolite, pręgowane lub cieniowane umaszczenie – nie point'],
+  char: 'Ciekawski, uczuciowy, ale wymagający i aktywny. Głośny, choć spokojniejszy niż syjam. Bardzo ceni towarzystwo drugiego kota.',
+  ciek: ['Koty orientalne żyją zwykle 16–18 lat.', 'To w zasadzie „syjam w innym ubranku” – różni je tylko umaszczenie.'] },
+{ id: 'perski', n: 'Kot perski', en: 'Persian', kraj: 'Iran (Persja)', s: 'dluga', waga: '', od: 'w Europie od XVII w.', wiki: 'Kot perski',
+  opis: 'Stara rasa długowłosa, która pojawiła się w Europie w XVII wieku. Ma około 150 odmian barwnych – od białych i czarnych po szynszylowe, szylkretowe i colourpoint.',
+  cechy: ['Bardzo długa, gęsta sierść (ok. 10 cm) i kryza wokół głowy', 'Płaski pyszczek z małym, szerokim nosem i wyraźnym „stopem”', 'Duża, okrągła, masywna głowa i pełne policzki', 'Krępa budowa i puszysty ogon'],
+  char: 'Bardzo łagodny i spokojny, zupełnie pozbawiony agresji – w zabawie nie gryzie ani nie drapie. Uwielbia wylegiwać się na kanapie; nawet mając ogród, wybierze wygodny fotel.',
+  ciek: ['Persy mogą mieć oczy niebieskie, pomarańczowe albo każde w innym kolorze.', 'Pędzelki sierści powinny rosnąć nawet wewnątrz uszu i między opuszkami łap.'] },
+{ id: 'peterbald', n: 'Peterbald', en: 'Peterbald', kraj: 'Rosja', s: 'inna', waga: '', od: '1994', wiki: 'Kot peterbald',
+  opis: 'Bezwłosa rasa wyhodowana w 1994 roku w Sankt Petersburgu w hodowli kotów orientalnych. Uznana przez TICA, WCF i od 2007 roku przez FIFe.',
+  cechy: ['Skóra naga lub pokryta ledwie widocznym meszkiem', 'Bardzo smukła, orientalna sylwetka', 'Długie, cienkie łapki z długimi palcami i cienki ogon', 'Klinowata głowa i duże, spiczaste uszy'],
+  char: '',
+  ciek: ['Od dońskiego sfinksa odróżnia go przede wszystkim smukła, orientalna budowa.', 'Nazwa łączy Petersburg z angielskim „bald” – łysy.'] },
+{ id: 'pixie-bob', n: 'Pixie-bob', en: 'Pixie-bob', kraj: 'Stany Zjednoczone', s: 'krotka', waga: 'średni do dużego', od: '1985', wiki: 'Pixie-bob',
+  opis: 'Rasa z USA, której historia zaczyna się w 1985 roku. Wyglądem przypomina północnoamerykańskiego rysia rudego.',
+  cechy: ['Wygląd małego rysia', 'Krótki, zwisający ogon', 'Pręgowane futro z cętkami, najczęściej brązowe', 'Szeroka, zaokrąglona głowa i głęboko osadzone oczy'],
+  char: 'Wydaje się uległy, ale niechętnie dzieli dom z innymi zwierzętami.',
+  ciek: ['Przypuszcza się, że powstał z krzyżówek z dzikimi rysiami – choć to tylko hipoteza.'] },
+{ id: 'ragdoll', n: 'Ragdoll', en: 'Ragdoll', kraj: 'Stany Zjednoczone', s: 'pol', waga: 'duży kot', od: 'lata 60. XX w.', wiki: 'Ragdoll',
+  opis: 'Rasa wyhodowana w latach 60. XX wieku w Kalifornii przez Ann Baker. Protoplastką była półdzika biała kotka Josephine. Dziś uważa się, że ragdolle pochodzą od kotów birmańskich, perskich i burmskich. W USA zarejestrowane w 1965 roku.',
+  cechy: ['Duży kot o grubych kościach', 'Niebieskie, owalne oczy', 'Półdługa sierść z ciemniejszymi znaczeniami point', 'Często białe „rękawiczki” (mitted) lub biała łata (bicolor)'],
+  char: 'Bardzo łagodny, chodzi za opiekunem jak pies, ale się nie narzuca. Cichy, dość flegmatyczny, rzadko wspina się wysoko. Świetny dla rodzin z dziećmi.',
+  ciek: ['„Ragdoll” znaczy po angielsku „szmaciana lalka” – wzięty na ręce kot całkowicie się rozluźnia.', 'Mit o rzekomej odporności ragdolli na ból jest nieprawdziwy.', 'Hodowcy, którzy nie chcieli płacić za nazwę zastrzeżoną przez Ann Baker, nazwali swoje koty Ragamuffin.'] },
+{ id: 'rosyjski', n: 'Kot rosyjski niebieski', en: 'Russian Blue', kraj: 'Rosja', s: 'krotka', waga: '', od: 'XVII w.', wiki: 'Kot rosyjski niebieski',
+  opis: 'Naturalna rasa z zachodniej Rosji, znana od XVII wieku. Około 1860 roku marynarze przywieźli te koty z Archangielska do Anglii, gdzie w 1875 roku pokazano je w Crystal Palace jako „koty archangielskie”.',
+  cechy: ['Pluszowe, podwójne, niebieskoszare futro ze srebrzystym połyskiem', 'Intensywnie zielone, migdałowe oczy', 'Smukła sylwetka i długie nogi', 'Lawendowy nos i poduszki łap; niebieska skóra'],
+  char: 'Zwinny i cichy, czuły wobec domowników, nieufny wobec obcych. Wybiera jedną osobę i „pomaga” jej we wszystkim. Ceni spokój, uczy się prostych sztuczek.',
+  ciek: ['Już w XVII wieku koty rosyjskie gościły na polskich dworach książęcych.', 'Dwie kotki tej rasy, Anna i Teresa, mieszkały w Watykanie u papieża Jana Pawła II.', 'Według legendy car Mikołaj II powierzał swojej rosyjskiej kotce największe tajemnice państwowe.', 'Inne nazwy to kot archangielski i kot maltański.'] },
+{ id: 'savannah', n: 'Savannah', en: 'Savannah', kraj: 'Stany Zjednoczone', s: 'krotka', waga: 'duży kot', od: 'lata 80. XX w.', wiki: 'Kot savannah',
+  opis: 'Rasa powstała ze skrzyżowania kota domowego z afrykańskim serwalem. W pełni uznaje ją tylko TICA. Pokolenia oznacza się literą F i liczbą – F1 ma serwala za rodzica, F2 za dziadka itd.',
+  cechy: ['Wysoki, szczupły, bardzo długonogi kot', 'Duże, wysoko osadzone uszy z białymi plamkami z tyłu („ocelli”)', 'Wyraźne, ciemne cętki', 'Mała, trójkątna głowa i długa szyja'],
+  char: 'Inteligentny, lojalny i bardzo aktywny, chce uczestniczyć we wszystkim. Większość lubi aportować i bawić się wodą. Wczesne pokolenia (F1–F3) wymagają dużego doświadczenia opiekuna.',
+  ciek: ['Białe plamki z tyłu uszu (ocelli) wyglądają jak dodatkowa para oczu.', 'Samce pierwszych pokoleń są bezpłodne – płodne bywają dopiero od pokolenia F5.'] },
+{ id: 'selkirk', n: 'Selkirk rex', en: 'Selkirk Rex', kraj: 'Stany Zjednoczone', s: 'inna', waga: '', od: '1987', wiki: 'Selkirk Rex',
+  opis: 'Amerykańska rasa reksów, która pojawiła się w 1987 roku. Występuje w odmianie krótkowłosej i długowłosej. Mutacja skręca wszystkie włosy – także wąsy.',
+  cechy: ['Wyraźne, pojedyncze loki – nie fale', 'Skręcone wąsy', 'Silny, muskularny, krępy korpus (w odróżnieniu od smukłych reksów)', 'Owalna głowa, krótki pyszczek, okrągłe oczy'],
+  char: '',
+  ciek: ['Kocięta rodzą się już z kręconym futerkiem, ale typowy wygląd osiągają po 8–10 miesiącach.'] }
+);
+
+</script>
+<script>
+// Rasy kotów – część 3. Źródło: artykuły polskiej Wikipedii (pole wiki).
+RASY.push(
+{ id: 'serengeti', n: 'Serengeti', en: 'Serengeti', kraj: 'Stany Zjednoczone', s: 'krotka', waga: '', od: 'XX w.', wiki: 'Serengeti (kot)',
+  opis: 'Rasa wyhodowana ze skrzyżowania kota bengalskiego z kotem orientalnym. TICA uznała ją za odrębną rasę. Ma przypominać afrykańskiego serwala, ale bez domieszki dzikiej krwi.',
+  cechy: ['Długie nogi i bardzo duże uszy', 'Wyraźne, ciemne cętki na jaśniejszym tle', 'Smukła sylwetka kota orientalnego'],
+  char: 'Bardzo aktywny, otwarty i przyjacielski. Na początku bywa nieśmiały, ale szybko się adaptuje. Uwielbia wspinaczki i gonitwy.',
+  ciek: ['Nazwa nawiązuje do parku narodowego Serengeti w Afryce, gdzie żyją serwale.'] },
+{ id: 'sfinks', n: 'Sfinks kanadyjski', en: 'Sphynx', kraj: 'Kanada', s: 'inna', waga: '', od: '1966', wiki: 'Sfinks (rasa kota)',
+  opis: 'Najbardziej znany kot bezwłosy. Pierwszy sfinks urodził się w 1966 roku w Toronto w miocie zwykłych kotów krótkowłosych – w wyniku samoistnej mutacji kotka Prune urodziła łyse młode. CFA zarejestrowała rasę w 1998 roku.',
+  cechy: ['Brak sierści – co najwyżej delikatny meszek; skóra jak zamsz', 'Ogromne, odstające uszy', 'Duże oczy w kształcie cytryny', 'Fałdy skóry na szyi, barkach i głowie; zaokrąglony brzuszek'],
+  char: '',
+  ciek: ['Skóra sfinksa jest w dotyku ciepła – im więcej fałd, tym cenniejszy kot dla hodowcy.', 'Większość sfinksów w ogóle nie ma wąsów.', 'Już pod koniec XIX wieku krótko hodowano „meksykańskiego kota bezwłosego”.', 'Zaokrąglony brzuch sprawia wrażenie, jakby sfinks był zawsze najedzony.'] },
+{ id: 'singapurski', n: 'Kot singapurski', en: 'Singapura', kraj: 'Singapur', s: 'krotka', waga: 'bardzo mały kot', od: '1975', wiki: 'Kot singapurski',
+  opis: 'Jedna z najmniejszych ras kotów. Za rok jej powstania uznaje się 1975, kiedy Tommy Meadow przywiozła z Singapuru do USA troje kociąt, które stały się podstawą hodowli.',
+  cechy: ['Bardzo drobny kot', 'Ogromne oczy i duże uszy w stosunku do głowy', 'Krótkie futro z wyraźnym tickingiem w kolorze kości słoniowej i brązu'],
+  char: '',
+  ciek: ['Do Polski pierwsze koty singapurskie trafiły dopiero w 2009 roku.', 'Nazwa pochodzi od miasta-państwa Singapur.'] },
+{ id: 'szkocki', n: 'Szkocki zwisłouchy', en: 'Scottish Fold', kraj: 'Szkocja', s: 'krotka', waga: '', od: '1961', wiki: 'Szkocki zwisłouchy',
+  opis: 'Rasa powstała przypadkiem w 1961 roku w Szkocji. Za zagięte uszy odpowiada dominujący gen, który u kotów występuje wyjątkowo rzadko. FIFe nie uznaje tej rasy i nie dopuszcza jej do wystaw.',
+  cechy: ['Małe uszy złożone do przodu i przylegające do głowy', 'Idealnie okrągła głowa – „wiecznie zdziwiony” wyraz', 'Duże, okrągłe oczy', 'Budowa i umaszczenia jak u kota brytyjskiego'],
+  char: 'Sympatyczny, przymilny i spokojny. Przywiązuje się do rodziny, ale często wybiera jedną osobę. Mało skoczny, za to chętnie poluje.',
+  ciek: ['Kocięta rodzą się z prostymi uszami – zaginają się one dopiero po kilku tygodniach.', 'Hodowla tej rasy budzi wątpliwości etyczne: gen zagiętych uszu powoduje bolesną chorobę stawów i kości (osteochondrodysplazję).', 'Długowłosa odmiana nazywa się Highland Fold.'] },
+{ id: 'snowshoe', n: 'Snowshoe', en: 'Snowshoe', kraj: 'Stany Zjednoczone', s: 'krotka', waga: '', od: 'XX w.', wiki: 'Kot snowshoe',
+  opis: 'Amerykańska rasa krótkowłosa powstała z krzyżówek kotów amerykańskich krótkowłosych i syjamów. Rzadko spotykana na wystawach, uznana m.in. przez TICA.',
+  cechy: ['Znaczenia point jak u syjama', 'Białe łapki – „śniegowce”', 'Niebieskie oczy', 'Mocna budowa i krótka sierść'],
+  char: 'Żywy, inteligentny i przyjacielski, przywiązuje się do właściciela.',
+  ciek: ['„Snowshoe” znaczy po angielsku „rakieta śnieżna” – od białych łapek.', 'Inna nazwa rasy to Silver Laces.'] },
+{ id: 'sokoke', n: 'Kot sokoke', en: 'Sokoke', kraj: 'Kenia', s: 'krotka', waga: '', od: '1978', wiki: 'Kot sokoke',
+  opis: 'Kot leśny z lasów wybrzeża Kenii. Udokumentowana historia zaczyna się w 1978 roku, gdy Jeni Slater znalazła na plantacji kokosów troje kociąt. W połowie lat 80. rasa trafiła do Danii; FIFe uznała ją w 1993 roku. Dziś hodowana głównie w Skandynawii.',
+  cechy: ['Bardzo krótka, lśniąca sierść bez podszerstka', 'Marmurkowe, czarne pręgowanie – porównywany do ocelota', 'Długie łapy, tylne dłuższe od przednich', 'Pędzelki na uszach, oczy od bursztynu do zieleni'],
+  char: 'Przyjacielski kot o „psim” charakterze, mocno przywiązany do właściciela. Miauczy cicho, ale często. Nie znosi długiej samotności.',
+  ciek: ['Nazwa pochodzi od kenijskiego lasu Arabuko-Sokoke.', 'Właściciele opowiadają, że sokoke potrafią polować w grupie, porozumiewając się cichym miauczeniem.'] },
+{ id: 'somalijski', n: 'Kot somalijski', en: 'Somali', kraj: 'Stany Zjednoczone', s: 'pol', waga: '3,5–5,5 kg', od: '1965', wiki: 'Kot somalijski',
+  opis: 'Długowłosa odmiana kota abisyńskiego. Hodowcy długo ukrywali kocięta z dłuższą sierścią, aż w 1965 roku Evelyn Mague zaczęła ich planową hodowlę. Rasę uznano ostatecznie w 1979 roku.',
+  cechy: ['Ticking jak u abisyńczyka, ale na półdługiej sierści', 'Bardzo puszysty ogon jak u lisa', 'Kołnierz na szyi i „portki” na tylnych łapach', 'Duże, bursztynowe lub zielone oczy z ciemną obwódką'],
+  char: 'Bardzo aktywny, inteligentny i ciekawski – zagląda do każdej szafki. Uczuciowy, wymaga uwagi. Ma cichy, delikatny głos.',
+  ciek: ['Nazwę wzięto od Somalii, sąsiadki Etiopii (Abisynii) – by odróżnić ją od abisyńczyków.', 'Każdy włos ma dwa lub trzy ciemne prążki.'] },
+{ id: 'syberyjski', n: 'Kot syberyjski', en: 'Siberian', kraj: 'Rosja (Syberia)', s: 'pol', waga: 'do ponad 10 kg', od: 'XVII w.', wiki: 'Kot syberyjski',
+  opis: 'Naturalna rasa półdługowłosa z Syberii, jeden z najczęstszych kotów domowych w Rosji. Na Zachodzie stał się znany dopiero po upadku ZSRR; FIFe zarejestrowała go w 1998 roku. W Polsce hodowany od 1989 roku.',
+  cechy: ['Duży, masywny kot o mocnym kośćcu', 'Gęste, nieprzemakalne futro z grzywą i okrągłym kołnierzem', 'Szerokie uszy z frędzelkami', 'Duże, lekko owalne oczy – nigdy niebieskie (u klasycznej odmiany)'],
+  char: 'Żywiołowy, przyjacielski i odważny. Uwielbia wspinać się i odpoczywać na szafach. Świetny myśliwy.',
+  ciek: ['Panuje przekonanie, że rzadziej uczula, bo jego ślina zawiera mniej alergenu Fel d 1.', 'Na Syberii miał podobno pełnić rolę „stróża” – reagował na zbliżającego się obcego.', 'Jego sierść nigdy nie powinna zbijać się w kołtuny.'] },
+{ id: 'syjamski', n: 'Kot syjamski', en: 'Siamese', kraj: 'Tajlandia (Syjam)', s: 'krotka', waga: '', od: 'wzmianki z XVI w.', wiki: 'Kot syjamski',
+  opis: 'Jedna z najstarszych i najdłużej znanych ras. Pochodzi z Syjamu, czyli dzisiejszej Tajlandii; pierwsze wzmianki pochodzą już z XVI wieku.',
+  cechy: ['Ciemne znaczenia na pysku (maska), uszach, łapach i ogonie', 'Jasny korpus', 'Duże, niebieskie oczy', 'Szczupła, wydłużona, muskularna sylwetka'],
+  char: 'Bardzo inteligentny, ciekawski i śmiały, lubi gości. Głośno domaga się uwagi i pieszczot, bywa zazdrosny. Mocno przywiązany do właściciela – nie dla osób, które ciągle są poza domem.',
+  ciek: ['Kocięta rodzą się białe i zaczynają się wybarwiać dopiero w drugim tygodniu życia.', 'Syjamy są długowieczne – mogą żyć nawet 20 lat.', 'Mają świetny apetyt, więc utrzymanie ich szczupłej sylwetki to wyzwanie.'] },
+{ id: 'tonkijski', n: 'Kot tonkijski', en: 'Tonkinese', kraj: 'Stany Zjednoczone', s: 'krotka', waga: '', od: 'XX w.', wiki: 'Kot tonkijski',
+  opis: 'Krzyżówka kota syjamskiego z burmskim. W latach 80. XX wieku amerykański związek hodowców uznał ją za odrębną rasę; FIFe jej nie uznaje. Istnieją dwa typy: krępszy amerykański i smuklejszy angielski.',
+  cechy: ['Wygląd „pomiędzy” syjamem a burmskim', 'Delikatne znaczenia, mniej kontrastowe niż u syjama', 'Krótka, lśniąca sierść'],
+  char: 'Uważany za jednego z najbardziej przyjaznych kotów krótkowłosych. Energiczny, odważny, kocha dzieci i zabawę; nie wyróżnia żadnego domownika. Potrafi być uparty.',
+  ciek: ['Wong Mau – kotka, od której zaczęła się hodowla kotów burmskich – była w rzeczywistości kotem tonkijskim.', 'Pierwszy kot tonkijski w Polsce, Hades Ton Carry, pochodził z hodowli w Lublinie.'] },
+{ id: 'toyger', n: 'Toyger', en: 'Toyger', kraj: 'Stany Zjednoczone', s: 'krotka', waga: '', od: '1980', wiki: 'Toyger',
+  opis: 'Rasa zapoczątkowana w 1980 roku przez Judy Sugden, by kot domowy przypominał tygrysa. Powstała z pręgowanych kotów domowych i kotów bengalskich; TICA uznała ją w pełni w 2007 roku.',
+  cechy: ['Grube, pionowe, prawie czarne pręgi na pomarańczowym tle – jak u tygrysa', 'Pręgi ułożone wokół oczu, a nie promieniście', 'Długi, muskularny tułów i bardzo długi, gruby ogon', 'Małe, okrągłe uszy'],
+  char: '',
+  ciek: ['Nazwa łączy angielskie słowa „toy” (zabawka) i „tiger” (tygrys).', 'Twórczyni rasy chciała w ten sposób zwrócić uwagę ludzi na los dzikich tygrysów.', 'Jednego z przodków rasy przywieziono z ulic Indii.'] },
+{ id: 'van', n: 'Turecki van', en: 'Turkish Van', kraj: 'Turcja', s: 'pol', waga: '', od: 'uznany w 1969', wiki: 'Turecki van',
+  opis: 'Rasa wywodząca się od kotów znad jeziora Wan we wschodniej Turcji. Jeden z niewielu kotów, które potrafią i lubią pływać. Za odrębną rasę uznany oficjalnie w 1969 roku.',
+  cechy: ['Śnieżnobiałe ciało, kolorowe plamy tylko na głowie i kolorowy ogon', 'Oczy bursztynowe, niebieskie lub każde w innym kolorze', 'Futro bez podszerstka, szybko schnie'],
+  char: '',
+  ciek: ['Uwielbia wodę – między pazurami ma fałd skóry działający jak błona pławna.', 'Klasyczne umaszczenie (biały kot z kolorową głową i ogonem) od nazwy tej rasy nazywa się „van”.', 'Po turecku to „Van kedisi”; w Turcji uważany za skarb narodowy.'] },
+{ id: 'levkoy', n: 'Ukraiński lewkoj', en: 'Ukrainian Levkoy', kraj: 'Ukraina', s: 'inna', waga: '', od: '2000', wiki: 'Ukrainian Levkoy',
+  opis: 'Rasa o bardzo oryginalnym wyglądzie – bezwłosa i z zagiętymi uszami. Hodowlę rozpoczęto w 2000 roku na Ukrainie.',
+  cechy: ['Naga, miękka i ciepła skóra', 'Uszy zagięte do przodu', 'Długie, smukłe, kanciaste ciało', 'Duże, migdałowe oczy'],
+  char: 'Bardzo przyjazny i aktywny.',
+  ciek: ['Łączy dwie rzadkie cechy naraz: brak sierści i zagięte uszy.'] },
+{ id: 'york', n: 'York Chocolate', en: 'York Chocolate', kraj: 'Stany Zjednoczone', s: 'pol', waga: '', od: 'XX w.', wiki: 'York Chocolate',
+  opis: 'Półdługowłosa rasa ze Stanów Zjednoczonych. Wzorzec dopuszcza tylko cztery umaszczenia: czekoladowe, czekoladowe z bielą, liliowe i liliowe z bielą.',
+  cechy: ['Czekoladowe lub liliowe, półdługie futro', 'Smukłe, podłużne, ale silne ciało', 'Duże, szeroko rozstawione uszy', 'Złociste, zielone lub orzechowe oczy'],
+  char: 'Cichy i czuły wobec rodziny, lubi drzemać na kolanach. Wobec obcych zachowuje rezerwę.',
+  ciek: ['Przezywany „kotem satelitą”, bo chodzi wszędzie za swoim opiekunem.'] }
+);
+
+</script>
+<script>
+// Czytelnia, pytania do quizów i ciekawostki ogólne.
+// Opracowane na podstawie artykułów polskiej Wikipedii (wymienione w polu wiki), stan na 1.12.2026.
+var WIEDZA = [
+{ id: 'kot-domowy', t: 'Kot domowy – skąd się wziął?', img: 'art-kot', wiki: ['Kot domowy', 'Kotowate'],
+  lead: 'Koty żyją obok ludzi od tysięcy lat i są dziś najpopularniejszymi zwierzętami domowymi na świecie. Jak do tego doszło?',
+  sek: [
+    { h: 'Gatunek i przodek', p: ['Kot domowy (Felis catus) to ssak z rzędu drapieżnych i rodziny kotowatych. Jego przodkiem jest kot nubijski – różnice między nimi są tak niewielkie, że wielu naukowców uważa je za jeden gatunek. W Europie koty domowe krzyżowały się także ze żbikiem.'] },
+    { h: 'Udomowienie', p: ['Najczęściej podaje się, że koty udomowiono w latach 4000–3700 p.n.e. w Nubii. Są jednak dowody na znacznie wcześniejszy początek: na Cyprze odkryto grób mężczyzny pochowanego z kotem sprzed około 7500 lat p.n.e. Udomowienie trwało więc prawdopodobnie kilka tysięcy lat, a jego kolebką był Żyzny Półksiężyc w Azji Zachodniej.', 'Ludzie i koty skorzystali na tym razem: koty znalazły pożywienie w pobliżu osad, a ludzie – sprzymierzeńców w walce z gryzoniami w spichlerzach.'],
+      tip: 'Kot jest jednym z niewielu zwierząt domowych, które w dużej mierze „udomowiły się same” – przyszły do ludzi, bo było im to na rękę.' },
+    { h: 'Kot w starożytnym Egipcie', p: ['Około 2000 r. p.n.e. koty były w Egipcie powszechnie hodowane. Uważano je za zwierzęta święte, utożsamiane z boginią Bastet, a ich ciała mumifikowano. Także Germanie łączyli koty ze swoją boginią Freją, która jeździła powozem zaprzężonym w koty.'] },
+    { h: 'Kotowate – wielka rodzina', p: ['Kot domowy należy do rodziny kotowatych, która obejmuje także lwy, tygrysy i rysie. Wszystkie kotowate mają krótki pysk, silne kły i – z wyjątkiem geparda – chowane pazury. Żyją na wszystkich kontynentach poza Australią i Antarktydą (nie licząc kotów przywiezionych przez ludzi).', 'Wielkie koty, np. lew i tygrys, potrafią ryczeć, ale nie mruczą. Małe koty – w tym kot domowy – mruczą, za to nie ryczą. Różnica wynika z budowy kości gnykowych u nasady języka. Małe koty mają też zwykle pionowe źrenice, a wielkie – okrągłe.'] },
+    { h: 'Najstarszy kot', p: ['Najstarszym znanym kotowatym jest Proailurus, niewielki drapieżnik, który żył w oligocenie na terenie dzisiejszej Europy i spędzał dużo czasu na drzewach. Ostatni wspólny przodek żyjących dziś kotowatych żył około 10,8 miliona lat temu.'] }
+  ] },
+{ id: 'zmysly', t: 'Ciało i zmysły kota', img: 'art-oczy', wiki: ['Kot domowy', 'Kotowate'],
+  lead: 'Kot jest wyposażony jak doskonały nocny łowca: ostre zmysły, chowane pazury i niezwykle zwinny język.',
+  sek: [
+    { h: 'Wzrok, słuch i węch', p: ['Duże oczy kota są przystosowane do widzenia przy słabym świetle. Siatkówka kotowatych ma odblaskową warstwę, dzięki której oczy „świecą” w ciemności, gdy padnie na nie światło. Kot ma też bardzo dobry słuch, a jego węch jest mniej więcej cztery razy silniejszy od ludzkiego.'] },
+    { h: 'Wąsy, czyli wibrysy', p: ['Długie włosy czuciowe – wibrysy – rosną nad górną wargą, nad oczami, na policzkach, a nawet na wewnętrznej stronie przednich łap. Pomagają kotu wyczuwać otoczenie, także w ciemności.'] },
+    { h: 'Pazury', p: ['Pazury kota są ostre, zakrzywione i chowane dzięki specjalnemu mechanizmowi. Rosną przez całe życie, dlatego kot musi je ścierać, drapiąc. Drapanie to także sposób znaczenia terenu – na drapaku zostaje zapach z gruczołów na łapach.'],
+      tip: 'Kot ma pięć palców na przednich łapach i cztery na tylnych – tak samo jak inne kotowate.' },
+    { h: 'Niezwykły język', p: ['Język kota pokrywają drobne, zrogowaciałe „haczyki”. Działa jak szczotka: wygładza sierść i usuwa brud oraz martwe włosy. Służy też do picia – kot wciąga językiem słupek wody do pyska szybciej, niż zdąży go ściągnąć grawitacja.'] },
+    { h: 'Zęby i liczby', p: ['Kocię ma 26 zębów mlecznych, dorosły kot – 30 zębów stałych, które pojawiają się około 5. miesiąca życia. Domowy kot waży zwykle 2,5–7 kg, choć niektóre maine coony i koty norweskie leśne dochodzą do około 15 kg.'],
+      li: ['Normalna temperatura ciała: 38–39 °C (gorączka powyżej 39,5 °C).', 'Serce: 80–160 uderzeń na minutę, w stresie u weterynarza nawet 220.', 'Sen: zwykle 12–16 godzin na dobę, niektóre koty śpią do 20 godzin.'] }
+  ] },
+{ id: 'mowa-ciala', t: 'Mowa ciała i mruczenie', img: 'art-mruczenie', wiki: ['Kot domowy', 'Mruczenie'],
+  lead: 'Kot „mówi” ogonem, uszami i całym ciałem. Wystarczy wiedzieć, na co patrzeć.',
+  sek: [
+    { h: 'Co mówi ogon?', p: ['Ogon pomaga kotu utrzymać równowagę, ale jest też barometrem nastroju.'],
+      li: ['Ogon trzymany prosto – kot jest spokojny.', 'Ogon uniesiony pionowo do góry – chęć do zabawy i przywitania.', 'Machanie całym ogonem – zdenerwowanie (odwrotnie niż u psa!).', 'Drganie samym końcem ogona – zainteresowanie; na ugiętych łapach – podekscytowanie.', 'Napuszony ogon i zjeżona sierść na karku – poważny niepokój, kot może zaatakować.'] },
+    { h: 'Ocieranie się', p: ['Kot ocierający się o meble czy nogi człowieka zostawia na nich swój zapach – w ten sposób znaczy teren. Ludzie często odbierają to jako czułość, i trochę słusznie: kot oznacza w ten sposób to, co uważa za „swoje”.'] },
+    { h: 'Mruczenie', p: ['Mruczenie to niski dźwięk o częstotliwości od 25 do 150 Hz. Kot mruczy zarówno przy wdechu, jak i przy wydechu – lis, który wydaje podobny dźwięk, tylko przy wydechu. Mechanizm mruczenia wciąż nie jest do końca poznany; najlepiej udokumentowana hipoteza mówi, że mięśnie krtani szybko rozszerzają i zwężają głośnię.', 'Koty mruczą od pierwszych dni życia – to sposób porozumiewania się kociąt z matką podczas karmienia. Dorosły kot mruczy z zadowolenia, ale także, by uspokoić się w stresie albo gdy odczuwa ból.'],
+      tip: 'Głodny kot potrafi mruczeć „nagabująco” – takie mruczenie ma wyższy ton i ludzie potrafią je odróżnić od zwykłego.' },
+    { h: 'Kot i człowiek', p: ['Koty uchodzą za samotników, ale z natury są zwierzętami towarzyskimi. Wiedzą, że ludzie nie są kotami – do nas używają innej mowy ciała niż do innych kotów. Niektórzy zoolodzy uważają, że kot traktuje opiekuna jak zastępczą matkę i pozostaje w stanie „przedłużonego dzieciństwa”.', 'Koty są pamiętliwe – źle traktowane długo tego nie zapominają. Dobrze traktowane wybiegają na powitanie, towarzyszą przy pracy i domagają się głaskania.'] }
+  ] },
+{ id: 'zycie', t: 'Od kocięcia do seniora', img: 'art-kocieta', wiki: ['Kot domowy'],
+  lead: 'Jak szybko rośnie kot, ile żyje i czego potrzebuje na różnych etapach życia?',
+  sek: [
+    { h: 'Narodziny', p: ['Ciąża kotki trwa zwykle 65–66 dni. W miocie rodzi się od 1 do 8 kociąt, najczęściej 3–5. Ponieważ kotka może w czasie rui spotkać kilku kocurów, kocięta z jednego miotu mogą mieć różnych ojców.', 'Kocięta przez pierwsze 7–14 dni są zupełnie ślepe. Oczy otwierają się stopniowo – czasem jedno kilka dni po drugim.'] },
+    { h: 'Dorastanie', p: ['Kocięta piją mleko matki przez około 13 tygodni. Samodzielne stają się w wieku 8–12 tygodni, ale powinny zostać z matką i rodzeństwem co najmniej 12 tygodni, a najlepiej 14–16. Zbyt wczesne rozdzielenie może powodować problemy ze zdrowiem i zachowaniem, np. z korzystaniem z kuwety czy kontaktami z innymi zwierzętami.'],
+      tip: 'Około 5. miesiąca życia kocię wymienia zęby mleczne na stałe.' },
+    { h: 'Ile żyje kot?', p: ['Koty żyjące na wolności dożywają średnio do 8 lat, natomiast koty domowe – około 14–17 lat. Wyraźne oznaki starzenia pojawiają się zwykle po 7. roku życia: kamień nazębny, słabszy wzrok, słuch i węch. Starsze koty są bardzo wrażliwe na stres i zmiany.', 'Rekordzistką według Księgi rekordów Guinnessa była kotka Creme Puff z Teksasu (1967–2005), która przeżyła 38 lat i 3 dni.'] }
+  ] },
+{ id: 'opieka', t: 'Opieka nad kotem', img: 'art-zabawa', wiki: ['Kot domowy'],
+  lead: 'Jedzenie, mycie, zabawa i kuweta – najważniejsze rzeczy, które warto wiedzieć o codziennym życiu z kotem.',
+  sek: [
+    { h: 'Mięsożerca z wyboru natury', p: ['Kot jest bezwzględnym mięsożercą – jego organizm czerpie energię przede wszystkim z białka i tłuszczu zwierzęcego. Węglowodany nie są mu do życia potrzebne, a enzymy do ich trawienia ma słabo rozwinięte. Karmę dobiera się do wieku, stanu zdrowia i aktywności kota.'] },
+    { h: 'Mycie bez wody', p: ['Koty nie kąpią się w wodzie – kilka razy dziennie wylizują futro szorstkim językiem, a tam, gdzie nie sięgają, myją się zwilżoną łapą. Połykane przy tym włosy mogą tworzyć w żołądku kule – tzw. kłaczki. Pomaga je usuwać jedzenie trawy.'] },
+    { h: 'Zabawa to polowanie', p: ['Zabawa pozwala kotu realizować instynkt łowiecki i buduje więź z opiekunem. Najlepsze są zabawki naśladujące ruch ofiary: wędki, piłki, myszki, czasem z dodatkiem kocimiętki.'],
+      li: ['Nie bawmy się z kotem gołymi rękami – uczy go to drapania i gryzienia ludzi.', 'Wskaźnik laserowy nie jest polecany: kot nigdy nie „łapie” zdobyczy, co może go frustrować.', 'Zabawki nie mogą mieć drobnych elementów, które kot mógłby połknąć.'] },
+    { h: 'Kuweta', p: ['Koty szybko uczą się korzystać z kuwety, pod warunkiem że jest czysta, a żwirek świeży – kuweta pachnąca moczem zniechęca kota. Żwirek bentonitowy najbardziej przypomina naturalną glebę, drewniany i roślinny są biodegradowalne, a silikonowy może wysuszać łapy i jest groźny po połknięciu.'] },
+    { h: 'Kot a przyroda', p: ['Kot wypuszczany bez nadzoru poluje na dzikie zwierzęta. Badania z 2013 roku oszacowały, że w samych Stanach Zjednoczonych koty zabijają rocznie od 1,3 do 4 miliardów ptaków. Dlatego – również dla bezpieczeństwa samego kota – nie zaleca się wypuszczania go bez opieki.'],
+      tip: 'Wbrew obiegowej opinii koty słabo radzą sobie z plagą gryzoni – ich obecność głównie zmienia trasy myszy i szczurów.' }
+  ] },
+{ id: 'rasy', t: 'Rasy kotów i felinologia', img: 'art-wystawa', wiki: ['Rasy kota', 'Felinologia', 'Fédération Internationale Féline'],
+  lead: 'Na świecie jest około stu ras kotów, ale tylko niewielka część kotów ma rodowód. Kto decyduje, co jest rasą?',
+  sek: [
+    { h: 'Czym jest rasa?', p: ['Kot należy do danej rasy, jeśli spełnia wszystkie cechy opisane w jej wzorcu. Rodowód potwierdza co najmniej cztery pokolenia przodków. Zaledwie około 3% kotów na świecie to koty rasowe.', 'Sama idea ras kotów jest młoda – jeszcze dwieście lat temu kotów w ogóle nie klasyfikowano. Pierwszą nowożytną wystawę kotów rasowych zorganizował w 1871 roku Harrison Weir w londyńskim Crystal Palace.'] },
+    { h: 'Felinologia', p: ['Felinologia (od łac. felinus – koci) to dział zoologii zajmujący się kotami: ich anatomią, genetyką, fizjologią i różnorodnością – zarówno dzikich gatunków, jak i ras kota domowego.'] },
+    { h: 'Organizacje', p: ['Rasy uznają organizacje felinologiczne, a każda ma własne wzorce. Największa na świecie jest FIFe (Fédération Internationale Féline), założona w 1949 roku przez Marguerite Ravel. W Polsce reprezentuje ją Polska Federacja Felinologiczna Felis Polonia. Inne ważne organizacje to amerykańskie CFA i TICA oraz WCF.'] },
+    { h: 'Kategorie według FIFe', li: ['Kategoria I – koty perskie i egzotyczne (np. perski).', 'Kategoria II – koty półdługowłose (np. maine coon).', 'Kategoria III – koty krótkowłose i somalijskie (np. bengalski).', 'Kategoria IV – koty syjamskie i orientalne (np. syjamski, peterbald).'],
+      tip: 'TICA dzieli rasy inaczej – na wyhodowane, naturalne, powstałe z mutacji (np. sfinks) i hybrydy.' },
+    { h: 'Rasy naturalne, mutacje, hybrydy', p: ['Rasy naturalne powstały bez udziału człowieka – jak kot norweski leśny, syberyjski czy turecki van. Inne zaczęły się od jednego kota z przypadkową mutacją: łysego sfinksa, kędzierzawego cornish reksa czy zwisłouchego Szkota. Hybrydy, jak kot bengalski czy savannah, powstały z krzyżówek kota domowego z dzikimi kotami.'] }
+  ] },
+{ id: 'umaszczenie', t: 'Jak czytać kocie futro?', img: 'art-futro', wiki: ['Kot abisyński', 'Kot syjamski', 'Kot europejski krótkowłosy', 'Turecki van'],
+  lead: 'Pręgi, ticking, point, szylkret… Kilka słów o umaszczeniu, które pomogą rozpoznawać rasy.',
+  sek: [
+    { h: 'Pręgowanie (tabby)', p: ['Najbardziej pierwotny wzór kociego futra to pręgowanie. U kota europejskiego występuje w trzech wariantach: tygrysim (pionowe pręgi), cętkowanym i marmurkowym (szerokie zawijasy). Wiele pręgowanych kotów ma na czole znak przypominający literę „M”.'] },
+    { h: 'Ticking', p: ['Każdy włos ma kilka naprzemiennych jaśniejszych i ciemniejszych pasków. Z daleka futro wygląda na jednolite, ale „przyprószone”. To znak rozpoznawczy kota abisyńskiego, somalijskiego i singapurskiego.'] },
+    { h: 'Point (colourpoint)', p: ['Jasne ciało i ciemne „końcówki”: pysk (maska), uszy, łapy i ogon. Tak wygląda kot syjamski, balijski, birmański, ragdoll czy himalajski. Kolor zależy od temperatury – chłodniejsze części ciała ciemnieją. Dlatego kocięta tych ras rodzą się białe i wybarwiają się dopiero z czasem.'],
+      tip: 'Kot birmański ma point, ale jego łapy kończą się białymi „rękawiczkami” – to najprostszy sposób, by odróżnić go od ragdolla bez białych łap.' },
+    { h: 'Cętki i rozety', p: ['Wyraźne, oddzielne plamy mają egipski mau, ocicat, bengal i savannah. Bengal często ma rozety – plamy z jaśniejszym środkiem, jak u lamparta.'] },
+    { h: 'Van i biel', p: ['Umaszczenie „van” to białe ciało z kolorowymi plamami tylko na głowie i kolorowym ogonem – nazwa pochodzi od rasy turecki van. Białe koty z niebieskimi oczami bywają głuche.'] },
+    { h: 'Długość sierści', li: ['Krótkowłose – np. brytyjski, syjamski, bengalski.', 'Półdługowłose – np. maine coon, syberyjski, ragdoll, norweski leśny.', 'Długowłose – kot perski i jego krewni.', 'Bezwłose – sfinks, doński sfinks, peterbald.', 'Kręcone (reksy) – cornish rex, devon rex, selkirk rex, LaPerm.'] }
+  ] },
+{ id: 'kultura', t: 'Koty w kulturze i literaturze', img: 'art-kultura', wiki: ['Kot domowy'],
+  lead: 'Od egipskiej bogini po Kota w butach i wiersz Szymborskiej – koty od zawsze inspirowały ludzi.',
+  sek: [
+    { h: 'Wierzenia i przesądy', p: ['W Egipcie koty były święte i kojarzone z boginią Bastet. W Japonii uważano je niekiedy za wcielenia demonów (bakeneko), ale jednocześnie popularną maskotką jest tam maneki-neko – figurka kota z uniesioną łapką, która ma przynosić powodzenie w interesach. W średniowiecznej Europie czarne koty łączono z czarownicami – stąd przesąd, że czarny kot przynosi pecha.'] },
+    { h: 'Literatura', li: ['„Kot w butach” (1697) Charles’a Perraulta – sprytny kocur zdobywa dla pana majątek i rękę księżniczki.', '„Kota Mruczysława poglądy na życie” E.T.A. Hoffmanna – satyryczna powieść z kotem w roli głównej.', '„Alicja w Krainie Czarów” (1865) Lewisa Carrolla – znikający Kot z Cheshire.', '„O kocie, który chadzał własnymi drogami” Rudyarda Kiplinga (1902).', '„Mistrz i Małgorzata” Michaiła Bułhakowa – demoniczny kocur Behemot.', '„Kot w pustym mieszkaniu” – wiersz Wisławy Szymborskiej.', '„Kot Bob i ja” Jamesa Bowena – prawdziwa historia ulicznego muzyka i rudego kota.'] },
+    { h: 'Scena i święto', p: ['Musical „Koty” Andrew Lloyda Webbera powstał na podstawie wierszy T.S. Eliota o kotach. 17 lutego to Światowy Dzień Kota – w Polsce obchodzony od 2006 roku.'],
+      tip: 'W XIX wieku o swoich kotach pisali m.in. Victor Hugo, Balzac i Baudelaire.' }
+  ] },
+{ id: 'zbik', t: 'Żbik – dziki krewny z polskich lasów', img: 'art-zbik', wiki: ['Żbik europejski', 'Kot domowy'],
+  lead: 'Wygląda jak duży, pręgowany kot domowy, ale jest dzikim gatunkiem, który żyje także w polskich Karpatach.',
+  sek: [
+    { h: 'Kim jest żbik?', p: ['Żbik europejski (Felis silvestris) to dziki kot z podrodziny kotów. Nazwa łacińska znaczy „kot leśny”. Gatunek opisał w 1775 roku niemiecki przyrodnik Johann Christian Daniel von Schreber.', 'Kot domowy nie pochodzi od żbika europejskiego, lecz od afrykańskiego kota nubijskiego. W Europie koty domowe mogą się jednak krzyżować ze żbikami – to jedno z zagrożeń dla dzikiej populacji.'] },
+    { h: 'Wygląd', p: ['Samce ważą 3,8–7,3 kg, samice 2,4–4,7 kg. Sierść jest gęsta, żółtawoszara w ciemne pręgi. Od kota domowego żbik różni się m.in. grubym, puszystym ogonem z kilkoma czarnymi pierścieniami i tępym, czarnym końcem.'] },
+    { h: 'Tryb życia', p: ['Zamieszkuje gęste lasy, najchętniej górskie, i ich skraje. Kryje się wśród drzew, a poluje na łąkach i polanach – na gryzonie, ptaki, ryby i żaby. Rozwścieczony żbik kładzie uszy płasko, prycha, jeży sierść i wygina grzbiet, przez co wydaje się dużo większy.', 'Ciąża trwa 65–69 dni, a samica rodzi od jednego do czterech młodych.'] }
+  ] }
+];
+
+// Pytania wielokrotnego wyboru: q – pytanie, a – dobra odpowiedź, z – błędne, e – wyjaśnienie, art – artykuł w czytelni.
+var PYTANIA = [
+  { q: 'Od jakiego dzikiego kota pochodzi kot domowy?', a: 'od kota nubijskiego', z: ['od żbika europejskiego', 'od rysia', 'od kota błotnego'], e: 'Przodkiem kota domowego jest kot nubijski. W Europie koty krzyżowały się też ze żbikiem.', art: 'kot-domowy' },
+  { q: 'Z którą egipską boginią utożsamiano koty?', a: 'z Bastet', z: ['z Izydą', 'z Hathor', 'z Nut'], e: 'W starożytnym Egipcie koty były święte i kojarzone z boginią Bastet; ich ciała mumifikowano.', art: 'kot-domowy' },
+  { q: 'Gdzie znaleziono grób człowieka pochowanego z kotem sprzed ok. 7500 lat p.n.e.?', a: 'na Cyprze', z: ['w Egipcie', 'w Chinach', 'na Krecie'], e: 'Grób z Cypru dowodzi, że udomowienie kota zaczęło się znacznie wcześniej, niż sądzono.', art: 'kot-domowy' },
+  { q: 'Która germańska bogini jeździła powozem zaprzężonym w koty?', a: 'Freja', z: ['Frigg', 'Hel', 'Idun'], e: 'Germanie łączyli koty z boginią płodności Freją.', art: 'kot-domowy' },
+  { q: 'Ile razy silniejszy od ludzkiego jest węch kota?', a: 'około 4 razy', z: ['około 2 razy', 'około 40 razy', 'tyle samo co ludzki'], e: 'Węch kota jest około czterokrotnie silniejszy od ludzkiego.', art: 'zmysly' },
+  { q: 'Ile zębów ma dorosły kot?', a: '30', z: ['26', '32', '42'], e: 'Kocię ma 26 zębów mlecznych, dorosły kot – 30 stałych.', art: 'zmysly' },
+  { q: 'Ile godzin na dobę śpi zwykle kot?', a: '12–16 godzin', z: ['6–8 godzin', '8–10 godzin', '20–22 godziny'], e: 'Koty śpią zwykle 12–16 godzin, średnio 13–14; niektóre nawet 20.', art: 'zmysly' },
+  { q: 'Jaka jest prawidłowa temperatura ciała kota?', a: '38–39 °C', z: ['36–37 °C', '35–36 °C', '40–41 °C'], e: 'U kota gorączka zaczyna się powyżej 39,5 °C.', art: 'zmysly' },
+  { q: 'Które kotowate NIE mają chowanych pazurów?', a: 'gepard', z: ['lew', 'ryś', 'kot domowy'], e: 'Wszystkie kotowate poza gepardem mogą chować pazury.', art: 'kot-domowy' },
+  { q: 'Dlaczego lew nie mruczy jak kot domowy?', a: 'przez inną budowę kości gnykowych', z: ['bo ma za duże płuca', 'bo nie ma strun głosowych', 'bo mruczą tylko samice'], e: 'U wielkich kotów jedna z kości gnykowych zastąpiona jest więzadłem – dzięki temu ryczą, ale nie mruczą.', art: 'kot-domowy' },
+  { q: 'W jakim zakresie częstotliwości mieści się kocie mruczenie?', a: '25–150 Hz', z: ['1–5 Hz', '500–1000 Hz', '5–10 kHz'], e: 'Mruczenie to niski dźwięk o częstotliwości od 25 do 150 Hz.', art: 'mowa-ciala' },
+  { q: 'Co zwykle oznacza ogon kota uniesiony pionowo do góry?', a: 'chęć do zabawy i przywitania', z: ['złość', 'strach', 'ból'], e: 'Ogon pionowo w górę to przyjazny sygnał – kot jest nastawiony na kontakt.', art: 'mowa-ciala' },
+  { q: 'Co oznacza machanie całym ogonem u kota?', a: 'zdenerwowanie', z: ['radość jak u psa', 'senność', 'głód'], e: 'U kota machanie ogonem to sygnał zdenerwowania – odwrotnie niż u psa.', art: 'mowa-ciala' },
+  { q: 'Po co kot ociera się o meble i nogi ludzi?', a: 'znaczy teren swoim zapachem', z: ['czyści futro', 'drapie się, bo ma pchły', 'ogrzewa się'], e: 'Ocieranie to znaczenie terenu zapachem – kot oznacza to, co uważa za swoje.', art: 'mowa-ciala' },
+  { q: 'Ile dni trwa zwykle ciąża kotki?', a: 'około 65 dni', z: ['około 30 dni', 'około 120 dni', 'około 9 miesięcy'], e: 'Ciąża kotki trwa zwykle 65–66 dni.', art: 'zycie' },
+  { q: 'Kiedy kocięta otwierają oczy?', a: 'po 7–14 dniach', z: ['zaraz po urodzeniu', 'po miesiącu', 'po trzech miesiącach'], e: 'Kocięta przez 7–14 dni są ślepe; oczy otwierają się czasem w różnych dniach.', art: 'zycie' },
+  { q: 'Jak długo kocię powinno co najmniej zostać z matką?', a: '12 tygodni', z: ['2 tygodnie', '4 tygodnie', '6 tygodni'], e: 'Minimum to 12 tygodni, a najlepiej 14–16.', art: 'zycie' },
+  { q: 'Ile lat przeżyła rekordzistka Creme Puff?', a: '38 lat', z: ['24 lata', '29 lat', '45 lat'], e: 'Kotka Creme Puff z Teksasu żyła 38 lat i 3 dni (1967–2005).', art: 'zycie' },
+  { q: 'Ile średnio żyje kot domowy?', a: 'około 14–17 lat', z: ['około 5–7 lat', 'około 25–30 lat', 'około 3–4 lata'], e: 'Koty domowe żyją zwykle 14–17 lat, koty wolno żyjące średnio do 8.', art: 'zycie' },
+  { q: 'Kot jest…', a: 'bezwzględnym mięsożercą', z: ['roślinożercą', 'wszystkożercą jak człowiek', 'owadożercą'], e: 'Kot czerpie energię głównie z białka i tłuszczu zwierzęcego; węglowodany nie są mu niezbędne.', art: 'opieka' },
+  { q: 'Dlaczego nie poleca się zabawy z kotem wskaźnikiem laserowym?', a: 'kot nigdy nie „łapie” zdobyczy i się frustruje', z: ['laser parzy futro', 'koty nie widzą czerwonego światła', 'to nudzi kota po minucie'], e: 'Brak fizycznego upolowania obiektu może frustrować kota.', art: 'opieka' },
+  { q: 'Co pomaga kotu pozbyć się połkniętych przy myciu kłaczków?', a: 'jedzenie trawy', z: ['picie mleka', 'kąpiel', 'jedzenie chleba'], e: 'Trawa wspomaga usuwanie kłaczków (pilobezoarów) z przewodu pokarmowego.', art: 'opieka' },
+  { q: 'Jaki odsetek kotów na świecie to koty rasowe?', a: 'około 3%', z: ['około 30%', 'około 50%', 'około 80%'], e: 'Tylko około trzech procent kotów ma rodowód.', art: 'rasy' },
+  { q: 'Jak nazywa się nauka o kotach?', a: 'felinologia', z: ['kynologia', 'ornitologia', 'hipologia'], e: 'Felinologia – od łac. felinus, „koci”. Kynologia to nauka o psach.', art: 'rasy' },
+  { q: 'Jak nazywa się największa na świecie federacja felinologiczna?', a: 'FIFe', z: ['FIFA', 'FCI', 'WWF'], e: 'FIFe (Fédération Internationale Féline) założono w 1949 roku.', art: 'rasy' },
+  { q: 'Ile mniej więcej ras kotów istnieje na świecie?', a: 'około 100', z: ['około 10', 'około 400', 'około 1000'], e: 'Zna się około stu ras kota domowego.', art: 'rasy' },
+  { q: 'Gdzie odbyła się pierwsza nowożytna wystawa kotów rasowych?', a: 'w Crystal Palace w Londynie', z: ['w Madison Square Garden', 'w Paryżu', 'w Wiedniu'], e: 'Zorganizował ją Harrison Weir w Crystal Palace w Londynie.', art: 'rasy' },
+  { q: 'Jak nazywa się wzór, w którym każdy włos ma kilka jasnych i ciemnych pasków?', a: 'ticking', z: ['point', 'szylkret', 'van'], e: 'Ticking to znak rozpoznawczy m.in. kota abisyńskiego.', art: 'umaszczenie' },
+  { q: 'Dlaczego kocięta syjamskie rodzą się białe?', a: 'bo kolor zależy od temperatury ciała', z: ['bo są chore', 'bo matka je wylizuje', 'bo jeszcze nie widzą'], e: 'W cieple brzucha matki futro jest jasne; chłodniejsze części ciała ciemnieją później.', art: 'umaszczenie' },
+  { q: 'Umaszczenie „van” to…', a: 'białe ciało, kolor tylko na głowie i ogonie', z: ['ciemne łapy, uszy i pysk', 'czarne cętki na złotym tle', 'futro w trzech kolorach'], e: 'Nazwa pochodzi od rasy turecki van.', art: 'umaszczenie' },
+  { q: 'Kiedy obchodzi się Światowy Dzień Kota?', a: '17 lutego', z: ['1 kwietnia', '4 października', '8 sierpnia'], e: 'W Polsce Dzień Kota obchodzimy 17 lutego od 2006 roku.', art: 'kultura' },
+  { q: 'Kto napisał baśń „Kot w butach”?', a: 'Charles Perrault', z: ['Bracia Grimm', 'Hans Christian Andersen', 'Lewis Carroll'], e: 'Perrault wydał „Kota w butach” w 1697 roku.', art: 'kultura' },
+  { q: 'Jak nazywa się kocur-demon z „Mistrza i Małgorzaty”?', a: 'Behemot', z: ['Mruczysław', 'Garfield', 'Filemon'], e: 'Behemot to wielki czarny kocur ze świty szatana w powieści Bułhakowa.', art: 'kultura' },
+  { q: 'Kto napisał wiersz „Kot w pustym mieszkaniu”?', a: 'Wisława Szymborska', z: ['Julian Tuwim', 'Czesław Miłosz', 'Jan Brzechwa'], e: 'Szymborska napisała go po śmierci Kornela Filipowicza.', art: 'kultura' },
+  { q: 'Na podstawie czyich wierszy powstał musical „Koty”?', a: 'T.S. Eliota', z: ['Szekspira', 'Kiplinga', 'Carrolla'], e: 'Andrew Lloyd Webber oparł musical na wierszach T.S. Eliota.', art: 'kultura' },
+  { q: 'Jak nazywa się japońska figurka kota z uniesioną łapką?', a: 'maneki-neko', z: ['bakeneko', 'tamagotchi', 'hello-neko'], e: 'Maneki-neko ma przynosić powodzenie w interesach. Bakeneko to kot-demon z wierzeń.', art: 'kultura' },
+  { q: 'Co znaczy łacińska nazwa żbika „silvestris”?', a: '„z lasu”, leśny', z: ['„srebrny”', '„dziki i groźny”', '„nocny”'], e: 'Silva po łacinie to las; Felis silvestris – kot leśny.', art: 'zbik' },
+  { q: 'Czym różni się ogon żbika od ogona kota domowego?', a: 'jest gruby, z czarnymi pierścieniami i tępym końcem', z: ['jest całkiem łysy', 'jest dwa razy dłuższy', 'zawsze jest biały'], e: 'Gruby, puszysty ogon z pierścieniami i tępym, czarnym końcem to cecha żbika.', art: 'zbik' },
+  { q: 'Która rasa zawdzięcza nazwę legendzie o krzyżówce z szopem praczem?', a: 'Maine Coon', z: ['Ragdoll', 'Pixie-bob', 'Toyger'], e: '„Coon” to skrót od „raccoon”, czyli szopa pracza – ale taka krzyżówka jest niemożliwa.' },
+  { q: 'Która rasa ma białe „rękawiczki” na wszystkich łapach i niebieskie oczy?', a: 'kot birmański', z: ['kot syjamski', 'kot burmski', 'kot rosyjski niebieski'], e: 'Birman to jedyna rasa z obowiązkowymi białymi skarpetkami przy umaszczeniu point.' },
+  { q: 'Którą rasę wykorzystał Lewis Carroll jako wzór Kota z Cheshire?', a: 'kota brytyjskiego krótkowłosego', z: ['kota perskiego', 'kota syjamskiego', 'sfinksa'], e: 'Carroll wybrał kota brytyjskiego ze względu na jego „uśmiechniętą” mordkę.' },
+  { q: 'Jakiej rasy jest Garfield?', a: 'kot egzotyczny', z: ['kot perski', 'Maine Coon', 'kot brytyjski'], e: 'Według polskiej Wikipedii Garfield jest fikcyjnym przedstawicielem kota egzotycznego.' },
+  { q: 'Z jakim dzikim kotem skrzyżowano kota domowego, by uzyskać rasę savannah?', a: 'z serwalem', z: ['z rysiem', 'z ocelotem', 'z kotem błotnym'], e: 'Savannah to hybryda kota domowego z afrykańskim serwalem.' },
+  { q: 'Z jakim dzikim kotem skrzyżowano kota domowego, by uzyskać kota bengalskiego?', a: 'z kotkiem bengalskim', z: ['z tygrysem bengalskim', 'z serwalem', 'z żbikiem'], e: 'Bengal pochodzi od azjatyckiego kotka bengalskiego (Prionailurus bengalensis).' },
+  { q: 'Skąd pochodzi nazwa rasy angora turecka?', a: 'od dawnej nazwy Ankary', z: ['od wełny angorskiej', 'od nazwiska hodowcy', 'od góry Ararat'], e: 'Ankara w starożytności nazywała się Angora.' },
+  { q: 'Która rasa lubi pływać i ma między pazurami fałd skóry jak błonę pławną?', a: 'turecki van', z: ['kot perski', 'sfinks', 'kot syjamski'], e: 'Koty znad jeziora Wan uwielbiają wodę, a ich futro szybko schnie.' },
+  { q: 'Jak nazywał się kocurek z falistą sierścią, od którego wywodzi się cornish rex?', a: 'Kallibunker', z: ['Kirlee', 'Curly', 'Siegfried'], e: 'Kirlee to założyciel rasy devon rex, a Curly – LaPerma.' },
+  { q: 'W którym mieście urodził się pierwszy sfinks kanadyjski?', a: 'w Toronto', z: ['w Montrealu', 'w Nowym Jorku', 'w Rostowie nad Donem'], e: 'W 1966 roku w Toronto kotka Prune urodziła łyse młode. Rostów nad Donem to ojczyzna sfinksa dońskiego.' },
+  { q: 'Która rasa została tak nazwana, bo wzięta na ręce rozluźnia się jak szmaciana lalka?', a: 'Ragdoll', z: ['Ragamuffin', 'LaPerm', 'Munchkin'], e: 'Ragdoll po angielsku znaczy „szmaciana lalka”.' },
+  { q: 'Dlaczego hodowla kotów szkockich zwisłouchych budzi wątpliwości?', a: 'gen zagiętych uszu powoduje bolesną chorobę stawów', z: ['koty te są agresywne', 'koty te nie mruczą', 'koty te nie widzą w nocy'], e: 'Zwisłouche koty często cierpią na osteochondrodysplazję; FIFe nie uznaje tej rasy.' },
+  { q: 'O której rasie mówi się, że rzadziej uczula, bo ma mniej białka Fel d 1 w ślinie?', a: 'kot syberyjski', z: ['kot perski', 'Maine Coon', 'kot brytyjski'], e: 'Takie przekonanie panuje o kotach syberyjskich.' },
+  { q: 'Co oznacza „mau” w języku średnioegipskim?', a: 'kot', z: ['cętka', 'bogini', 'słońce'], e: 'Egipski mau to po prostu „egipski kot”.' }
+];
+
+// Twierdzenia prawda/fałsz.
+var PF = [
+  { s: 'Kot domowy pochodzi od żbika europejskiego.', v: false, e: 'Przodkiem kota domowego jest kot nubijski; ze żbikiem koty jedynie się krzyżowały.', art: 'kot-domowy' },
+  { s: 'Kocięta rodzą się ślepe.', v: true, e: 'Oczy otwierają się po 7–14 dniach.', art: 'zycie' },
+  { s: 'Lwy i tygrysy mruczą tak jak kot domowy.', v: false, e: 'Wielkie koty ryczą, ale nie mruczą – mają inaczej zbudowane kości gnykowe.', art: 'kot-domowy' },
+  { s: 'Kot mruczy zarówno przy wdechu, jak i przy wydechu.', v: true, e: 'U kotów mruczenie trwa przy wdechu i wydechu; u lisa tylko przy wydechu.', art: 'mowa-ciala' },
+  { s: 'Koty mruczą wyłącznie wtedy, gdy są zadowolone.', v: false, e: 'Mruczą też, by się uspokoić w stresie, a nawet gdy odczuwają ból.', art: 'mowa-ciala' },
+  { s: 'Machanie ogonem u kota oznacza radość, tak jak u psa.', v: false, e: 'U kota to zwykle sygnał zdenerwowania.', art: 'mowa-ciala' },
+  { s: 'Pazury kota rosną przez całe życie.', v: true, e: 'Dlatego kot musi je ścierać, drapiąc.', art: 'zmysly' },
+  { s: 'Wibrysy kota rosną tylko nad górną wargą.', v: false, e: 'Rosną też nad oczami, na policzkach i na wewnętrznej stronie przednich łap.', art: 'zmysly' },
+  { s: 'Dorosły kot ma 30 zębów.', v: true, e: 'Kocię ma 26 zębów mlecznych, dorosły kot 30 stałych.', art: 'zmysly' },
+  { s: 'Węglowodany są niezbędnym składnikiem diety kota.', v: false, e: 'Kot jest bezwzględnym mięsożercą; węglowodany nie są mu niezbędne.', art: 'opieka' },
+  { s: 'Kocięta z jednego miotu mogą mieć różnych ojców.', v: true, e: 'Kotka w czasie rui może spotkać kilku kocurów.', art: 'zycie' },
+  { s: 'Około połowa kotów na świecie to koty rasowe.', v: false, e: 'Rasowe jest tylko około 3% kotów.', art: 'rasy' },
+  { s: 'FIFe to największa federacja felinologiczna na świecie.', v: true, e: 'Założona w 1949 roku; w Polsce reprezentuje ją Felis Polonia.', art: 'rasy' },
+  { s: 'Światowy Dzień Kota przypada 17 lutego.', v: true, e: 'W Polsce obchodzony od 2006 roku.', art: 'kultura' },
+  { s: 'Koty skutecznie likwidują plagi myszy i szczurów.', v: false, e: 'Według Wikipedii ich skuteczność jest niewielka – gryzonie głównie zmieniają trasy.', art: 'opieka' },
+  { s: 'Kot syjamski ma niebieskie oczy.', v: true, e: 'Niebieskie oczy to jedna z cech syjama.' },
+  { s: 'Kot birmański i kot burmski to dwie nazwy tej samej rasy.', v: false, e: 'To dwie różne rasy – birmański ma point i białe łapki, burmski jest jednolicie brązowy.' },
+  { s: 'Maine Coon powstał z krzyżówki kota z szopem praczem.', v: false, e: 'To tylko legenda – taka krzyżówka jest genetycznie niemożliwa.' },
+  { s: 'Sfinks kanadyjski jest kotem prawie bezwłosym.', v: true, e: 'Najwyżej ma delikatny meszek; skóra w dotyku przypomina zamsz.' },
+  { s: 'Kot manx ma bardzo długi, puszysty ogon.', v: false, e: 'Manx słynie z braku ogona lub ogona szczątkowego.' },
+  { s: 'Szkockie zwisłouchy rodzą się z zagiętymi uszami.', v: false, e: 'Uszy zaginają się dopiero po kilku tygodniach.' },
+  { s: 'Kot rosyjski niebieski ma zielone oczy.', v: true, e: 'Zielone, migdałowe oczy to cecha rasy; żółtawe są wadą u dorosłych.' },
+  { s: 'Kot bengalski unika wody.', v: false, e: 'Bengale lubią wodę i dobrze pływają.' },
+  { s: 'Ragdoll jest odporny na ból.', v: false, e: 'To mit rozpowszechniany kiedyś w celach reklamowych.' },
+  { s: 'Kot kartuski często miauczy, za to cicho mruczy.', v: false, e: 'Jest odwrotnie: miauczy rzadko, a mruczy bardzo głośno.' },
+  { s: 'Japoński bobtail jest uważany w Japonii za kota przynoszącego szczęście.', v: true, e: 'Zwłaszcza trójkolorowy mi-ke; to kot z figurek maneki-neko.' }
+];
+
+// Krótkie ciekawostki na stronę startową.
+var CIEKAWOSTKI = [
+  { t: 'najstarszy znany kot, Creme Puff z Teksasu, przeżył 38 lat i 3 dni.', art: 'zycie' },
+  { t: 'kot mruczy z częstotliwością od 25 do 150 Hz – zarówno przy wdechu, jak i przy wydechu.', art: 'mowa-ciala' },
+  { t: 'tylko około 3% kotów na świecie to koty rasowe.', art: 'rasy' },
+  { t: 'wielkie koty, takie jak lew, ryczą, ale nie potrafią mruczeć.', art: 'kot-domowy' },
+  { t: 'koty śpią zwykle 12–16 godzin na dobę, a niektóre nawet 20.', art: 'zmysly' },
+  { t: 'węch kota jest około czterech razy silniejszy od ludzkiego.', art: 'zmysly' },
+  { t: 'kocięta kotów syjamskich rodzą się białe – kolor pojawia się z czasem, bo zależy od temperatury ciała.', art: 'umaszczenie' },
+  { t: 'Lewis Carroll wzorował Kota z Cheshire na „uśmiechniętym” kocie brytyjskim.', art: null },
+  { t: 'najstarszy dowód udomowienia kota to grób z Cypru sprzed ok. 7500 lat p.n.e.', art: 'kot-domowy' },
+  { t: 'Światowy Dzień Kota w Polsce obchodzimy 17 lutego.', art: 'kultura' },
+  { t: 'turecki van ma między pazurami fałd skóry działający jak błona pławna – i uwielbia pływać.', art: null },
+  { t: 'machanie ogonem u kota oznacza zdenerwowanie, a nie radość jak u psa.', art: 'mowa-ciala' }
+];
+
+</script>
+<script>
+// Ikony liniowe (SVG, 24×24, stroke = currentColor).
+var ICONS = {
+  cat: '<path d="M5 20v-8.5L4 4.5l4.5 3.2a9 9 0 0 1 7 0L20 4.5l-1 7V20"/><path d="M5 20h14"/><circle cx="9.5" cy="13" r=".9"/><circle cx="14.5" cy="13" r=".9"/><path d="M11 16h2l-1 1z"/>',
+  paw: '<ellipse cx="12" cy="15.5" rx="4" ry="3.5"/><circle cx="6.5" cy="10.5" r="1.8"/><circle cx="9.7" cy="6.8" r="1.8"/><circle cx="14.3" cy="6.8" r="1.8"/><circle cx="17.5" cy="10.5" r="1.8"/>',
+  home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
+  quiz: '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 16.5v.3"/>',
+  ruler: '<path d="M4 16 16 4l4 4L8 20z"/><path d="M8 12l1.5 1.5M10.5 9.5 12 11M13 7l1.5 1.5"/>',
+  menu: '<path d="M5 7h10M5 12h14M5 17h7"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+  filter: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  dots: '<circle cx="12" cy="5.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="18.5" r="1.2"/>',
+  grid: '<rect x="4.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.5"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  next: '<path d="M9 5l7 7-7 7"/>',
+  up: '<path d="M6 15l6-6 6 6"/>',
+  globe: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.7 2.5 13.3 0 16M12 4c-2.5 2.7-2.5 13.3 0 16"/>',
+  clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  book: '<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v14H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/>',
+  columns: '<path d="M4 20h16M5 9h14M12 4 4 8h16zM7 9v11M12 9v11M17 9v11"/>',
+  cards: '<rect x="7" y="4" width="12" height="15" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h9"/>',
+  puzzle: '<path d="M9 4h4v2a1.5 1.5 0 0 0 3 0V4h3v5h-2a1.5 1.5 0 0 0 0 3h2v7h-5v-2a1.5 1.5 0 0 0-3 0v2H5v-5h2a1.5 1.5 0 0 0 0-3H5V4z"/>',
+  image: '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 18 5-5 3 3 2-2 4 4"/>',
+  chart: '<path d="M5 19V9M10 19V5M15 19v-7M20 19v-4"/>',
+  user: '<circle cx="12" cy="9" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/>',
+  eye: '<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>',
+  zoom: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4M11 8.5v5M8.5 11h5"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  x: '<path d="M7 7l10 10M17 7 7 17"/>',
+  flame: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.6-5.3 3.5-8.3 1.6 1.4 2.3 3 2.4 4.4 1-.7 1.7-2 1.8-3.4 2.6 2 5.3 4.4 5.3 7.6C18.5 18.4 15.9 21 12 21z"/>',
+  star: '<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/>',
+  pin: '<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+  brush: '<path d="M14 4l6 6-8.5 8.5a3 3 0 0 1-4.2 0l-1.8-1.8a3 3 0 0 1 0-4.2z"/><path d="M4 20c1-3 2.5-3.5 4-3"/>',
+  quote: '<path d="M6 17c-1-1.5-1.5-3-1.5-4.5C4.5 9 7 7 9.5 6.5M14 17c-1-1.5-1.5-3-1.5-4.5C12.5 9 15 7 17.5 6.5"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+  moon: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',
+  shuffle: '<path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c1.5 0 2.7-1.4 3.7-3M14 9.5C15 8 16 7 17 7h3M18 4l3 3-3 3M18 14l3 3-3 3"/>'
+};
+function ic(name, cls) {
+  return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
+}
+
+</script>
+<script>
+// Rdzeń: indeksy danych, stan (localStorage), pomocnicze.
+var IMG_BASE = typeof IMG_BASE_OVERRIDE !== 'undefined' ? IMG_BASE_OVERRIDE : 'img/';
+var GOAL = 30;
+var SIERSC = [
+  { id: 'all', n: 'Wszystkie' },
+  { id: 'krotka', n: 'Krótkowłose' },
+  { id: 'pol', n: 'Półdługowłose' },
+  { id: 'dluga', n: 'Długowłose' },
+  { id: 'inna', n: 'Bezwłose i kręcone' }
+];
+
+// --- indeksy ---
+var RASA = {};
+RASY.forEach(function (r, i) {
+  r.i = i; RASA[r.id] = r;
+  r.imgs = [r.id + '-1', r.id + '-2', r.id + '-3'].filter(function (k) { return LIC[k]; });
+});
+RASY.sort(function (a, b) { return a.n.replace(/^Kot /, '').localeCompare(b.n.replace(/^Kot /, ''), 'pl'); });
+var FOTO = RASY.filter(function (r) { return r.imgs.length; });
+var ART = {}; WIEDZA.forEach(function (a, i) { a.i = i; ART[a.id] = a; });
+
+// --- stan ---
+var S = (function () {
+  var d = { xp: {}, ok: {}, fav: [], read: {}, theme: 'light', best: 0 };
+  try { var s = JSON.parse(localStorage.getItem('koty_v1')); if (s) for (var k in s) d[k] = s[k]; } catch (e) {}
+  return d;
+})();
+function save() { try { localStorage.setItem('koty_v1', JSON.stringify(S)); } catch (e) {} }
+function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function today() { return dayKey(new Date()); }
+function xpToday() { return S.xp[today()] || 0; }
+function xpTotal() { var s = 0; for (var k in S.xp) s += S.xp[k]; return s; }
+function addXP(n) { S.xp[today()] = xpToday() + n; save(); }
+function streak() {
+  var n = 0, d = new Date();
+  if (!S.xp[today()]) d.setDate(d.getDate() - 1);
+  while (S.xp[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+// rasa „rozpoznana”, gdy ostatnio odpowiedź była dobra
+function mark(id, good) { if (!id) return; S.ok[id] = good ? Math.min(3, (S.ok[id] || 0) + 1) : 0; save(); }
+function known(id) { return (S.ok[id] || 0) > 0; }
+function knownCount() { return RASY.filter(function (r) { return known(r.id); }).length; }
+function isFav(id) { return S.fav.indexOf(id) >= 0; }
+function toggleFav(id) { var i = S.fav.indexOf(id); if (i >= 0) S.fav.splice(i, 1); else S.fav.push(id); save(); }
+
+// --- pomocnicze ---
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l'); }
+function src(k) { return IMG_BASE + k + '.jpg'; }
+function img(k, cls, extra) { return k ? '<img class="' + (cls || '') + '" src="' + src(k) + '" alt="" loading="lazy"' + (extra || '') + '>' : '<div class="noimg ' + (cls || '') + '">' + ic('cat') + '</div>'; }
+function credit(k) {
+  var m = LIC[k]; if (!m) return '';
+  return 'Fot. ' + esc(m.au || 'Wikimedia Commons') + ' · ' + esc(m.lic) + ' · <a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(m.f.replace(/ /g, '_')) + '" target="_blank" rel="noopener">Wikimedia Commons</a>';
+}
+function wikiLink(t, label) {
+  return '<a class="src" href="https://pl.wikipedia.org/wiki/' + encodeURIComponent(t.replace(/ /g, '_')) + '" target="_blank" rel="noopener">' + ic('book') + (label || 'Wikipedia: ' + esc(t)) + '</a>';
+}
+function sierscName(id) { for (var i = 0; i < SIERSC.length; i++) if (SIERSC[i].id === id) return SIERSC[i].n; return ''; }
+function shortName(r) { return r.n; }
+function toast(t) {
+  var el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el);
+  setTimeout(function () { el.classList.add('on'); }, 10);
+  setTimeout(function () { el.classList.remove('on'); setTimeout(function () { el.remove(); }, 300); }, 1800);
+}
+
+</script>
+<script>
+// Generatory pytań. Pytanie: { kind:'choice'|'tf'|'pairs', title, prompt, foto, crop, opts:[{l,ok}], rasa, explain }.
+// Aplikacja zawsze sama sprawdza odpowiedź; 1 dobra odpowiedź = 1 XP.
+var QZ_TYPES = [
+  { id: 'rasa', n: 'Jaka to rasa?', d: 'Zdjęcie kota – wybierz rasę.', ic: 'image' },
+  { id: 'detal', n: 'Detektyw', d: 'Tylko fragment zdjęcia. Kto to?', ic: 'zoom' },
+  { id: 'pary', n: 'Połącz w pary', d: 'Cztery zdjęcia, cztery nazwy.', ic: 'puzzle' },
+  { id: 'cecha', n: 'Po czym poznać?', d: 'Opis wyglądu → rasa.', ic: 'eye' },
+  { id: 'kraj', n: 'Skąd pochodzi?', d: 'Kraje i regiony pochodzenia ras.', ic: 'globe' },
+  { id: 'wiedza', n: 'Wiedza o kotach', d: 'Zmysły, zachowanie, historia, zdrowie.', ic: 'book' },
+  { id: 'pf', n: 'Prawda czy fałsz', d: 'Szybkie twierdzenia o kotach i rasach.', ic: 'check' },
+  { id: 'mix', n: 'Mieszanka', d: 'Wszystkie typy pytań na zmianę.', ic: 'shuffle' }
+];
+
+function opts(right, wrong) { return shuffle([{ l: right, ok: true }].concat(wrong.map(function (l) { return { l: l, ok: false }; }))); }
+// dystraktory: najpierw rasy podobne (ta sama grupa sierści), potem pozostałe
+function others(r, pool, label, n, similar) {
+  var seen = {}; seen[norm(label(r))] = 1;
+  var a = shuffle(pool.filter(function (x) { return x !== r && (!similar || x.s === r.s); })).concat(shuffle(pool));
+  var out = [];
+  for (var i = 0; i < a.length && out.length < n; i++) {
+    var l = label(a[i]); if (!l) continue;
+    var k = norm(l); if (seen[k]) continue; seen[k] = 1; out.push(l);
+  }
+  return out;
+}
+function factLine(r) { return '<b>' + esc(r.n) + '</b> · ' + esc(r.kraj) + ' · ' + esc(sierscName(r.s).toLowerCase().replace(/e$/, 'a')); }
+function nm(r) { return r.n; }
+
+var GEN = {
+  rasa: function () {
+    var r = pick(FOTO);
+    return { kind: 'choice', title: 'Jaka to rasa?', prompt: 'Jaka to rasa kota?', foto: pick(r.imgs), rasa: r,
+      opts: opts(r.n, others(r, FOTO, nm, 3, Math.random() < .7)) };
+  },
+  detal: function () {
+    var r = pick(FOTO);
+    return { kind: 'choice', title: 'Detektyw', prompt: 'Widzisz tylko fragment. Jaka to rasa?', foto: pick(r.imgs), rasa: r,
+      crop: { x: 35 + Math.random() * 30, y: 30 + Math.random() * 30, z: 2 + Math.random() * .6 },
+      opts: opts(r.n, others(r, FOTO, nm, 3, true)) };
+  },
+  cecha: function () {
+    var r = pick(RASY.filter(function (x) { return x.cechy && x.cechy.length; }));
+    var c = shuffle(r.cechy).slice(0, 2);
+    return { kind: 'choice', title: 'Po czym poznać?', prompt: 'Którą rasę opisano?<span class="def">' + c.map(esc).join('<br>') + '</span>', rasa: r,
+      opts: opts(r.n, others(r, RASY, nm, 3, true)) };
+  },
+  kraj: function () {
+    var r = pick(RASY.filter(function (x) { return x.kraj; }));
+    if (Math.random() < .5) return { kind: 'choice', title: 'Skąd pochodzi?', prompt: 'Skąd pochodzi rasa <b>' + esc(r.n) + '</b>?', foto: r.imgs[0], rasa: r,
+      opts: opts(r.kraj, others(r, RASY, function (x) { return x.kraj; }, 3)) };
+    var pool = RASY.filter(function (x) { return x.kraj !== r.kraj; });
+    return { kind: 'choice', title: 'Skąd pochodzi?', prompt: 'Która z tych ras pochodzi z kraju lub regionu: <b>' + esc(r.kraj) + '</b>?', rasa: r,
+      opts: opts(r.n, others(r, pool, nm, 3)) };
+  },
+  wiedza: function () {
+    var q = pick(PYTANIA);
+    return { kind: 'choice', small: q.a.length > 40, title: 'Wiedza o kotach', prompt: esc(q.q), opts: opts(q.a, shuffle(q.z).slice(0, 3)), explain: esc(q.e), art: q.art };
+  },
+  pf: function () {
+    if (Math.random() < .55) {
+      var s = pick(PF);
+      return { kind: 'tf', title: 'Prawda czy fałsz', prompt: esc(s.s), truth: s.v, explain: esc(s.e), art: s.art };
+    }
+    var r = pick(RASY.filter(function (x) { return x.kraj; })), truth = Math.random() < .5;
+    var k = truth ? r.kraj : others(r, RASY, function (x) { return x.kraj; }, 1)[0];
+    return { kind: 'tf', title: 'Prawda czy fałsz', prompt: 'Rasa <b>' + esc(r.n) + '</b> pochodzi z kraju lub regionu: <b>' + esc(k) + '</b>.', truth: truth, foto: r.imgs[0], rasa: r };
+  },
+  pary: function () {
+    var items = [], kr = {};
+    shuffle(FOTO).forEach(function (r) { if (items.length < 4) items.push(r); });
+    return { kind: 'pairs', title: 'Połącz w pary', prompt: 'Dotknij zdjęcia, a potem nazwy rasy.', items: items };
+  }
+};
+
+function makeQuestion(type) {
+  var t = type === 'mix' ? pick(['rasa', 'rasa', 'rasa', 'detal', 'cecha', 'cecha', 'kraj', 'wiedza', 'wiedza', 'wiedza', 'pf', 'pf', 'pary']) : type;
+  var q = GEN[t](); q.type = t; return q;
+}
+
+</script>
+<script>
+// Widoki: start, atlas ras, karta rasy, zgadywanie, quizy, czytelnia.
+var V = {};
+function topbar(title, back) {
+  return '<header class="top">' + (back ? '<a class="sq" href="' + back + '" aria-label="Wstecz">' + ic('back') + '</a>' : '<a class="brand" href="#/">' + ic('cat') + 'Koty</a>') +
+    (title ? '<h1 style="flex:1;font-size:22px">' + title + '</h1>' : '<span style="flex:1"></span>') +
+    '<button class="sq" id="theme" aria-label="Motyw">' + ic(S.theme === 'dark' ? 'sun' : 'moon') + '</button></header>';
+}
+
+// ---------- START ----------
+V.start = function () {
+  var hero = RASA['maine-coon'] || FOTO[0], hk = hero.imgs[0];
+  var f = pick(CIEKAWOSTKI);
+  var pct = Math.min(100, Math.round(100 * xpToday() / GOAL));
+  return topbar() +
+    '<section class="hero">' + img(hk) + '<span class="cap">' + esc(hero.n) + '</span><div class="in"><h2>Poznaj koty i ich rasy</h2>' +
+    '<p>' + RASY.length + ' ras ze zdjęciami i opisami, zgadywanie, quizy i czytelnia – wszystko na podstawie polskiej Wikipedii.</p>' +
+    '<a class="btn primary" href="#/zgadnij">' + ic('paw') + 'Zgadnij rasę</a></div></section>' +
+    '<div class="stats"><div class="stat"><b>' + xpToday() + '/' + GOAL + '</b><span>XP dzisiaj</span><div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
+    '<div class="stat"><b>' + knownCount() + '/' + RASY.length + '</b><span>rozpoznane rasy</span><div class="bar"><i style="width:' + Math.round(100 * knownCount() / RASY.length) + '%"></i></div></div>' +
+    '<div class="stat"><b>' + streak() + '</b><span>' + (streak() === 1 ? 'dzień' : 'dni') + ' z rzędu</span></div></div>' +
+    '<div class="tiles">' +
+    tile('#/rasy', 'grid', 'Atlas ras', 'Zdjęcia, pochodzenie, wygląd, charakter i ciekawostki.') +
+    tile('#/zgadnij', 'paw', 'Zgadnij rasę', 'Zdjęcie kota i cztery odpowiedzi. Ciekawostka po odgadnięciu.') +
+    tile('#/quizy', 'quiz', 'Quizy', QZ_TYPES.length + ' rodzajów pytań: rasy, kraje, wiedza, prawda/fałsz.') +
+    tile('#/czytaj', 'book', 'Czytelnia', WIEDZA.length + ' artykułów o kotach do poczytania.') + '</div>' +
+    '<div class="fact">' + ic('star') + '<div><b>Czy wiesz, że…</b> ' + esc(f.t) + (f.art && ART[f.art] ? ' <a class="src" href="#/czytaj/' + f.art + '">Czytaj więcej</a>' : '') + '</div></div>' +
+    '<div class="sec-h"><h2>Rasy do poznania</h2><a href="#/rasy">Wszystkie →</a></div>' +
+    '<div class="grid">' + shuffle(FOTO).slice(0, 4).map(bcard).join('') + '</div>' +
+    '<p class="foot">Teksty: na podstawie artykułów polskiej Wikipedii (CC BY-SA 4.0). Zdjęcia: Wikimedia Commons – autorzy i licencje przy każdym zdjęciu.</p>';
+};
+function tile(h, i, t, d) { return '<a class="tile" href="' + h + '">' + ic(i) + '<h3>' + t + '</h3><p>' + d + '</p></a>'; }
+function bcard(r) {
+  return '<a class="bcard" href="#/rasa/' + r.id + '"><div class="ph">' + img(r.imgs[0]) + (known(r.id) ? '<span class="badge" title="Rozpoznana">' + ic('check') + '</span>' : '') + '</div>' +
+    '<div class="tx"><h3>' + esc(r.n) + '</h3><div class="k">' + esc(r.kraj) + '</div></div></a>';
+}
+
+// ---------- ATLAS ----------
+var atlasF = { s: 'all', q: '' };
+V.rasy = function () {
+  return topbar('Atlas ras') +
+    '<p class="lead">Wszystkie rasy opisane w polskiej Wikipedii. Wybierz kota, by zobaczyć jego kartę.</p>' +
+    '<div class="searchrow"><label class="search">' + ic('search') + '<input id="q" type="search" placeholder="Szukaj rasy lub kraju…" value="' + esc(atlasF.q) + '"></label></div>' +
+    '<div class="pills">' + SIERSC.map(function (s) { return '<button class="pill' + (atlasF.s === s.id ? ' on' : '') + '" data-s="' + s.id + '">' + s.n + '</button>'; }).join('') +
+    '<button class="pill' + (atlasF.s === 'fav' ? ' on' : '') + '" data-s="fav">♥ Ulubione</button></div>' +
+    '<div class="count" id="cnt"></div><div class="grid" id="list"></div>';
+};
+V.rasy.after = function () {
+  function draw() {
+    var q = norm(atlasF.q);
+    var l = RASY.filter(function (r) {
+      if (atlasF.s === 'fav') { if (!isFav(r.id)) return false; } else if (atlasF.s !== 'all' && r.s !== atlasF.s) return false;
+      return !q || norm(r.n + ' ' + r.en + ' ' + r.kraj).indexOf(q) >= 0;
+    });
+    $('#list').innerHTML = l.map(bcard).join('') || '<p class="muted">Brak ras dla tych ustawień.</p>';
+    $('#cnt').textContent = l.length + ' ' + (l.length === 1 ? 'rasa' : l.length % 10 >= 2 && l.length % 10 <= 4 && (l.length % 100 < 10 || l.length % 100 > 20) ? 'rasy' : 'ras');
+  }
+  $('#q').oninput = function () { atlasF.q = this.value; draw(); };
+  $$('.pill').forEach(function (b) { b.onclick = function () { atlasF.s = b.dataset.s; $$('.pill').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); }; });
+  draw();
+};
+
+// ---------- KARTA RASY ----------
+V.rasa = function (id) {
+  var r = RASA[id]; if (!r) return V.rasy();
+  var list = RASY, i = list.indexOf(r), prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
+  return topbar('', '#/rasy') +
+    '<div class="breed"><div class="gal"><div class="main">' + img(r.imgs[0], '', ' id="mainimg"') + '</div>' +
+    (r.imgs.length > 1 ? '<div class="thumbs">' + r.imgs.map(function (k, n) { return '<button data-k="' + k + '"' + (n ? '' : ' class="on"') + '>' + img(k) + '</button>'; }).join('') + '</div>' : '') +
+    '<div class="credit" id="credit">' + credit(r.imgs[0]) + '</div></div>' +
+    '<div><h1>' + esc(r.n) + '</h1><div class="en">' + esc(r.en) + (r.fife ? ' · kod FIFe: ' + esc(r.fife) : '') + '</div>' +
+    '<dl class="facts"><div><dt>Pochodzenie</dt><dd>' + esc(r.kraj) + '</dd></div><div><dt>Sierść</dt><dd>' + esc(sierscName(r.s)) + '</dd></div>' +
+    (r.waga ? '<div><dt>Masa ciała</dt><dd>' + esc(r.waga) + '</dd></div>' : '') + (r.od ? '<div><dt>Początki rasy</dt><dd>' + esc(r.od) + '</dd></div>' : '') + '</dl>' +
+    '<div class="box"><p>' + esc(r.opis) + '</p></div>' +
+    (r.cechy && r.cechy.length ? '<div class="box"><h3>' + ic('eye') + 'Po czym ją poznać</h3><ul>' + r.cechy.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' : '') +
+    (r.char ? '<div class="box"><h3>' + ic('heart') + 'Charakter</h3><p>' + esc(r.char) + '</p></div>' : '') +
+    (r.ciek && r.ciek.length ? '<div class="box idea"><h3>' + ic('star') + 'Ciekawostki</h3><ul>' + r.ciek.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' : '') +
+    '<p>' + wikiLink(r.wiki, 'Źródło: Wikipedia – ' + esc(r.wiki)) + '</p>' +
+    '<div class="nav2"><button class="btn" id="fav">' + ic('heart') + (isFav(r.id) ? 'W ulubionych' : 'Do ulubionych') + '</button><a class="btn primary" href="#/zgadnij">' + ic('paw') + 'Ćwicz rozpoznawanie</a></div>' +
+    '<div class="nav2"><a class="btn" href="#/rasa/' + prev.id + '">' + ic('back') + esc(prev.n) + '</a><a class="btn" href="#/rasa/' + next.id + '">' + esc(next.n) + ic('next') + '</a></div>' +
+    '</div></div>';
+};
+V.rasa.after = function (id) {
+  $$('.thumbs button').forEach(function (b) {
+    b.onclick = function () { $('#mainimg').src = src(b.dataset.k); $('#credit').innerHTML = credit(b.dataset.k); $$('.thumbs button').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+  });
+  $('#fav').onclick = function () { toggleFav(id); this.innerHTML = ic('heart') + (isFav(id) ? 'W ulubionych' : 'Do ulubionych'); };
+};
+
+// ---------- PYTANIE (wspólne dla zgadywania i quizów) ----------
+function questionHTML(q) {
+  var h = '<div class="qtitle">' + esc(q.title) + '</div><div class="qprompt">' + q.prompt + '</div>';
+  if (q.foto) h += '<div class="qimg' + (q.crop ? ' crop' : '') + '">' + img(q.foto, '', q.crop ? ' style="transform-origin:' + q.crop.x + '% ' + q.crop.y + '%;transform:scale(' + q.crop.z + ')"' : '') + '</div>';
+  if (q.kind === 'choice') h += '<div class="opts' + (q.opts.every(function (o) { return o.l.length < 28; }) ? ' g2' : '') + (q.small ? ' small' : '') + '">' + q.opts.map(function (o, i) { return '<button class="opt" data-i="' + i + '"><span class="l">' + 'ABCD'[i] + '</span>' + esc(o.l) + '</button>'; }).join('') + '</div>';
+  if (q.kind === 'tf') h += '<div class="tf"><button class="opt" data-v="1">Prawda</button><button class="opt" data-v="0">Fałsz</button></div>';
+  if (q.kind === 'pairs') {
+    var names = shuffle(q.items);
+    h += '<div class="pairs"><div class="col">' + q.items.map(function (r, i) { return '<button class="ph" data-p="' + r.id + '">' + img(r.imgs[0]) + '</button>'; }).join('') + '</div>' +
+      '<div class="col">' + names.map(function (r) { return '<button class="nm" data-n="' + r.id + '">' + esc(r.n) + '</button>'; }).join('') + '</div></div>';
+  }
+  return h + '<div id="rev"></div>';
+}
+// po odpowiedzi: werdykt + karta rasy z ciekawostką
+function revealHTML(q, good) {
+  var r = q.rasa, h = '<div class="reveal ' + (good ? 'good' : 'bad') + '"><div class="verdict">' + ic(good ? 'check' : 'x') + (good ? pick(['Brawo!', 'Dobrze!', 'Świetnie!', 'Tak jest!']) : 'Niestety nie') + '</div>';
+  if (r) {
+    h += '<div style="margin-top:6px">' + factLine(r) + '</div>';
+    var c = r.ciek && r.ciek.length ? pick(r.ciek) : null;
+    if (c) h += '<div class="ciek"><b>Ciekawostka:</b> ' + esc(c) + '</div>';
+    h += '<div class="more"><a href="#/rasa/' + r.id + '">Karta rasy →</a></div>';
+  }
+  if (q.explain) h += '<div style="margin-top:8px">' + q.explain + '</div>';
+  if (q.art && ART[q.art]) h += '<div class="more"><a href="#/czytaj/' + q.art + '">Czytaj: ' + esc(ART[q.art].t) + ' →</a></div>';
+  if (q.foto) h += '<div class="credit">' + credit(q.foto) + '</div>';
+  return h + '</div>';
+}
+// obsługa odpowiedzi; done(good) wywoływane raz
+function bindQuestion(q, done) {
+  var answered = false;
+  function finish(good) {
+    if (answered) return; answered = true;
+    if (good) addXP(1);
+    if (q.rasa) mark(q.rasa.id, good);
+    var im = $('.qimg img'); if (im && q.crop) im.style.transform = 'none';
+    $('#rev').innerHTML = revealHTML(q, good);
+    done(good);
+  }
+  if (q.kind === 'choice') $$('.opt').forEach(function (b) {
+    b.onclick = function () {
+      var o = q.opts[+b.dataset.i];
+      $$('.opt').forEach(function (x) { x.disabled = true; if (q.opts[+x.dataset.i].ok) x.classList.add('ok'); });
+      if (!o.ok) b.classList.add('bad');
+      finish(o.ok);
+    };
+  });
+  if (q.kind === 'tf') $$('.opt').forEach(function (b) {
+    b.onclick = function () {
+      var v = b.dataset.v === '1', good = v === q.truth;
+      $$('.opt').forEach(function (x) { x.disabled = true; if ((x.dataset.v === '1') === q.truth) x.classList.add('ok'); });
+      if (!good) b.classList.add('bad');
+      finish(good);
+    };
+  });
+  if (q.kind === 'pairs') {
+    var sel = null, errors = 0, left = q.items.length;
+    $$('.pairs .ph').forEach(function (b) { b.onclick = function () { $$('.pairs .ph').forEach(function (x) { x.classList.remove('sel'); }); b.classList.add('sel'); sel = b.dataset.p; }; });
+    $$('.pairs .nm').forEach(function (b) {
+      b.onclick = function () {
+        if (!sel) { toast('Najpierw dotknij zdjęcia'); return; }
+        var ph = $('.pairs .ph[data-p="' + sel + '"]');
+        if (b.dataset.n === sel) { ph.classList.remove('sel'); ph.classList.add('done'); b.classList.add('done'); mark(sel, true); sel = null; if (--left === 0) finish(errors === 0); }
+        else { errors++; b.classList.add('err'); setTimeout(function () { b.classList.remove('err'); }, 400); }
+      };
+    });
+    q.explain = 'Pary: ' + q.items.map(function (r) { return '<a href="#/rasa/' + r.id + '">' + esc(r.n) + '</a>'; }).join(', ') + '.';
+  }
+  var ci = $('.qimg.crop'); if (ci) ci.onclick = function () { var im = $('img', ci); im.style.transform = im.style.transform === 'none' ? 'scale(' + q.crop.z + ')' : 'none'; };
+}
+
+// ---------- ZGADNIJ (bez końca, z serią) ----------
+var guess = { run: 0 };
+V.zgadnij = function () {
+  return topbar('Zgadnij rasę') + '<div class="qwrap"><div class="qhead"><div class="streakbox">' + ic('flame') + 'Seria: <span id="run">' + guess.run + '</span></div><span style="flex:1"></span><span class="n">Rekord: <span id="best">' + (S.best || 0) + '</span></span></div><div id="q"></div></div>';
+};
+V.zgadnij.after = function () {
+  function one() {
+    var q = makeQuestion('rasa');
+    $('#q').innerHTML = questionHTML(q);
+    bindQuestion(q, function (good) {
+      guess.run = good ? guess.run + 1 : 0;
+      if (guess.run > (S.best || 0)) { S.best = guess.run; save(); }
+      $('#run').textContent = guess.run; $('#best').textContent = S.best || 0;
+      $('#rev').insertAdjacentHTML('beforeend', '<button class="btn primary wide next" id="nx">Następny kot ' + ic('next') + '</button>');
+      $('#nx').onclick = function () { one(); window.scrollTo(0, 0); };
+      $('#nx').focus({ preventScroll: true });
+    });
+  }
+  one();
+};
+
+// ---------- QUIZY ----------
+V.quizy = function () {
+  return topbar('Quizy') + '<p class="lead">Rundy po 10 pytań. Aplikacja sama sprawdza odpowiedzi – za każdą dobrą dostajesz 1 XP.</p>' +
+    '<div class="tiles">' + QZ_TYPES.map(function (t) { return tile('#/quiz/' + t.id, t.ic, t.n, t.d); }).join('') + '</div>';
+};
+var round = null;
+V.quiz = function (type) {
+  var t = QZ_TYPES.filter(function (x) { return x.id === type; })[0]; if (!t) return V.quizy();
+  return topbar(t.n, '#/quizy') + '<div class="qwrap"><div class="qhead"><div class="bar"><i id="pr" style="width:0"></i></div><span class="n" id="qn"></span></div><div id="q"></div></div>';
+};
+V.quiz.after = function (type) {
+  round = { type: type, i: 0, n: 10, good: 0 };
+  function one() {
+    if (round.i >= round.n) return end();
+    var q = makeQuestion(type);
+    $('#qn').textContent = (round.i + 1) + '/' + round.n; $('#pr').style.width = (100 * round.i / round.n) + '%';
+    $('#q').innerHTML = questionHTML(q);
+    bindQuestion(q, function (good) {
+      if (good) round.good++;
+      round.i++;
+      $('#pr').style.width = (100 * round.i / round.n) + '%';
+      $('#rev').insertAdjacentHTML('beforeend', '<button class="btn primary wide next" id="nx">' + (round.i >= round.n ? 'Wynik' : 'Dalej') + ic('next') + '</button>');
+      $('#nx').onclick = function () { one(); window.scrollTo(0, 0); };
+    });
+  }
+  function end() {
+    var p = round.good / round.n;
+    $('#q').innerHTML = '<div class="result"><div class="big">' + round.good + '/' + round.n + '</div><h2 style="margin-top:10px">' +
+      (p === 1 ? 'Komplet! Prawdziwy felinolog.' : p >= .7 ? 'Bardzo dobrze!' : p >= .4 ? 'Nieźle – jeszcze jedna runda?' : 'Na początek wystarczy. Zajrzyj do atlasu i czytelni.') + '</h2>' +
+      '<p>Dzisiaj: ' + xpToday() + ' XP (cel: ' + GOAL + ')</p><div class="btns"><button class="btn primary" id="again">' + ic('shuffle') + 'Jeszcze raz</button><a class="btn" href="#/quizy">Inne quizy</a></div></div>';
+    $('#again').onclick = function () { V.quiz.after(type); };
+  }
+  one();
+};
+
+// ---------- CZYTELNIA ----------
+V.czytaj = function (id) {
+  if (id && ART[id]) return article(ART[id]);
+  return topbar('Czytelnia') + '<p class="lead">Wiedza o kotach do spokojnego czytania – opracowana na podstawie artykułów polskiej Wikipedii.</p>' +
+    '<div class="arts">' + WIEDZA.map(function (a) {
+      return '<a class="acard" href="#/czytaj/' + a.id + '"><div class="ph">' + img(a.img) + (S.read[a.id] ? '<span class="rd">Przeczytane</span>' : '') + '</div><div class="tx"><h3>' + esc(a.t) + '</h3><p>' + esc(a.lead) + '</p></div></a>';
+    }).join('') + '</div>';
+};
+function article(a) {
+  var i = WIEDZA.indexOf(a), next = WIEDZA[(i + 1) % WIEDZA.length];
+  return topbar('', '#/czytaj') + '<article class="article">' + (a.img ? '<div class="cover">' + img(a.img) + '</div><div class="credit">' + credit(a.img) + '</div>' : '') +
+    '<h1>' + esc(a.t) + '</h1><p class="lead">' + esc(a.lead) + '</p>' +
+    a.sek.map(function (s) {
+      return '<h2>' + esc(s.h) + '</h2>' + (s.p || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
+        (s.li ? '<ul>' + s.li.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '') +
+        (s.tip ? '<div class="tip"><b>Warto wiedzieć:</b> ' + esc(s.tip) + '</div>' : '');
+    }).join('') +
+    '<div class="sources"><h3>Źródła</h3>' + a.wiki.map(function (t) { return wikiLink(t); }).join('') + '</div>' +
+    '<div class="nav2 done"><button class="btn ' + (S.read[a.id] ? '' : 'primary') + '" id="rd">' + ic('check') + (S.read[a.id] ? 'Przeczytane' : 'Oznacz jako przeczytane') + '</button>' +
+    '<a class="btn" href="#/czytaj/' + next.id + '">' + esc(next.t) + ic('next') + '</a></div></article>';
+}
+V.czytaj.after = function (id) {
+  var b = $('#rd'); if (!b) return;
+  b.onclick = function () { S.read[id] = !S.read[id]; save(); b.className = 'btn ' + (S.read[id] ? '' : 'primary'); b.innerHTML = ic('check') + (S.read[id] ? 'Przeczytane' : 'Oznacz jako przeczytane'); };
+};
+
+</script>
+<script>
+// Router i start aplikacji.
+var NAV = [['#/', 'home', 'Start'], ['#/rasy', 'grid', 'Rasy'], ['#/zgadnij', 'paw', 'Zgadnij'], ['#/quizy', 'quiz', 'Quizy'], ['#/czytaj', 'book', 'Czytelnia']];
+function route() {
+  var p = location.hash.replace(/^#\/?/, '').split('/');
+  var name = p[0] || 'start', arg = p[1] ? decodeURIComponent(p[1]) : null;
+  if (!V[name]) name = 'start';
+  document.documentElement.dataset.theme = S.theme;
+  $('#app').innerHTML = V[name](arg);
+  if (V[name].after) V[name].after(arg);
+  var sect = { start: '#/', rasy: '#/rasy', rasa: '#/rasy', zgadnij: '#/zgadnij', quizy: '#/quizy', quiz: '#/quizy', czytaj: '#/czytaj' }[name];
+  $('#nav').innerHTML = NAV.map(function (n) { return '<a href="' + n[0] + '"' + (n[0] === sect ? ' class="on"' : '') + '>' + ic(n[1]) + n[2] + '</a>'; }).join('');
+  var t = $('#theme'); if (t) t.onclick = function () { S.theme = S.theme === 'dark' ? 'light' : 'dark'; save(); route(); };
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+
+</script>
+</body>
+</html>
